@@ -64,6 +64,9 @@ export default function ActiveRoleProvider({ children }: { children: ReactNode }
   const value = useMemo<ActiveRole>(
     () => ({
       ...saved,
+      // Until the override is read for this user, the role isn't settled:
+      // panels keyed on it would mount for the saved role, then again.
+      loading: saved.loading || state.userId !== userId,
       role: override?.role ?? saved.role,
       level: override ? override.level : saved.level,
       overridden: override !== null,
@@ -72,7 +75,7 @@ export default function ActiveRoleProvider({ children }: { children: ReactNode }
       practiseJustOnce: (role, level) => setOverride({ role, level: level ?? null }),
       clearOverride: () => setOverride(null),
     }),
-    [saved, override, saveRole, setOverride],
+    [saved, override, saveRole, setOverride, state.userId, userId],
   );
 
   return <ActiveRoleContext.Provider value={value}>{children}</ActiveRoleContext.Provider>;

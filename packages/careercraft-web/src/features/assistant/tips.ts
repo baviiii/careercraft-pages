@@ -34,6 +34,10 @@ export const PAGE_TIPS: Record<string, string[]> = {
     "Each answer is scored, and the debrief shows what to work on next.",
     "Save your best examples in Stories so they're ready for the real thing.",
   ],
+  "/learning": [
+    "Study what your interviews showed: a short drill a day, and plans for the bigger gaps.",
+    "Certifications and Guidance aim at the job in the Going for card.",
+  ],
   "/au-jobs": [
     "Search Australian job ads here.",
     "Fill in your profile and the results are sorted by how well they suit you.",

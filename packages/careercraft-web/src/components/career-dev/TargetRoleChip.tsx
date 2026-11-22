@@ -1,5 +1,5 @@
 /**
- * "Going for: Electrician · change" — the one place Interview Prep asks what job
+ * "Going for: Electrician · change" — where Interview Prep and Learning ask what job
  * someone is preparing for. It starts from their getting-started answer. They can
  * type any job, see what the coach makes of it ("sparky" → Electrician, what its
  * interviews focus on, which licences it needs), then either save it to their
@@ -239,7 +239,7 @@ function RoleEditor({ onDone }: { onDone?: () => void }) {
         </button>
       </div>
       <p className="text-xs text-[color:var(--cc-ash)]">
-        Saving updates your profile, so interviews, guidance, certifications and job search all use it.
+        Saving updates your profile, so every page uses it.
       </p>
     </div>
   );

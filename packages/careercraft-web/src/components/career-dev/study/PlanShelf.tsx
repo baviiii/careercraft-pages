@@ -230,7 +230,7 @@ function NewPlanForm({
             />
             <span>
               <span className="block text-[15px] font-semibold text-[color:var(--cc-ink)]">Something to explore</span>
-              <span className="st-small mt-1 block">A skill, an area or a move you're curious about. Kept beside your other plans.</span>
+              <span className="st-small mt-1 block">Anything you're curious about, kept beside your other plans.</span>
             </span>
           </span>
         </label>

@@ -100,6 +100,11 @@ const GUIDES: PageGuide[] = [
     "How are my answers scored?",
     "What's the STAR method?",
   ]),
+  page("/learning", "sage", [
+    "What should I study first?",
+    "How do drills work?",
+    "Which certification should I get next?",
+  ]),
   page("/au-jobs", "teal", [
     "How are these jobs sorted for me?",
     "How do I save a job to my tracker?",
@@ -186,6 +191,7 @@ export const DESTINATIONS: FayCommand[] = [
     "/interview-prep",
     "interview practice mock questions star behavioural behavioral technical phone screen",
   ),
+  pageCommand("/learning", "learn learning study plan drill drills resources course courses certificate certification guidance roadmap profile skills"),
   {
     id: "/career-coach",
     label: coach?.label ?? "Career Coach",

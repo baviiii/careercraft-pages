@@ -11,6 +11,7 @@ import {
   Brain,
   Briefcase,
   FileText,
+  GraduationCap,
   Home,
   LogOut,
   Mail,
@@ -31,7 +32,7 @@ export interface CraftSidebarLink {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   path: string;
-  group?: "home" | "craft" | "market" | "account";
+  group?: "home" | "craft" | "grow" | "market" | "account";
 }
 
 /*
@@ -58,8 +59,10 @@ export const CRAFT_SIDEBAR_LINKS: CraftSidebarLink[] = [
   // Same story as the two above: reachable only from the dashboard's tool grid.
   { icon: Mail, label: "Cover Letters", path: "/cover-letter", group: "craft" },
   { icon: Briefcase, label: "Job Tracker", path: "/tracker", group: "craft" },
-  { icon: MessageSquareText, label: "Interview Prep", path: "/interview-prep", group: "craft" },
-  { icon: Brain, label: "Career Coach", path: "/career-coach", group: "craft" },
+  // Getting ready for the job: practice, learning, and the coach to talk it through.
+  { icon: MessageSquareText, label: "Interview Prep", path: "/interview-prep", group: "grow" },
+  { icon: GraduationCap, label: "Learning", path: "/learning", group: "grow" },
+  { icon: Brain, label: "Career Coach", path: "/career-coach", group: "grow" },
   { icon: TrendingUp, label: "Career Insights", path: "/intelligence", group: "market" },
   { icon: Search, label: "Browse Jobs", path: "/au-jobs", group: "market" },
   { icon: Newspaper, label: "Market News", path: "/job-market-news", group: "market" },
@@ -70,6 +73,7 @@ export const CRAFT_SIDEBAR_LINKS: CraftSidebarLink[] = [
 const GROUPS: { id: CraftSidebarLink["group"]; label: string }[] = [
   { id: "home", label: "" },
   { id: "craft", label: "Craft" },
+  { id: "grow", label: "Grow" },
   { id: "market", label: "Market" },
   { id: "account", label: "Account" },
 ];

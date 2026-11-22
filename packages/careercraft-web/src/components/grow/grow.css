@@ -1,0 +1,59 @@
+/* The "Grow" pages' shell (GrowShell.tsx): Interview Prep in cobalt,
+   Learning in sage. Built on craft.css's hero and tabs; only the tone and
+   the sliding highlight are added here. */
+
+/* Hero: the same paper panel, washed in the page's colour. */
+.gr-hero--sage {
+  background:
+    radial-gradient(ellipse 70% 80% at 100% 0%, var(--cc-signal-soft), transparent 55%),
+    radial-gradient(ellipse 50% 60% at 0% 100%, var(--cc-wheat-soft), transparent 55%),
+    linear-gradient(180deg, #fff 0%, var(--cc-cream) 100%);
+}
+.gr-hero--cobalt .gr-accent { color: var(--cc-rust); }
+.gr-hero--sage .gr-accent { color: var(--cc-signal); }
+
+/* Tabs: hug their labels, and let the highlight travel between them. */
+.gr-tabs { width: fit-content; }
+.gr-tabs .cc-tab.gr-tab {
+  flex: 0 0 auto;
+  isolation: isolate;
+}
+.gr-tabs .cc-tab.gr-tab[data-state="active"] {
+  background: transparent;
+  box-shadow: none;
+}
+.gr-tab__pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cc-rust-soft);
+  box-shadow: inset 0 0 0 1px rgba(42, 82, 204, 0.22);
+}
+.gr-tabs--sage .cc-tab.gr-tab[data-state="active"] { color: var(--cc-signal-deep); }
+.gr-tabs--sage .gr-tab__pill {
+  background: var(--cc-signal-soft);
+  box-shadow: inset 0 0 0 1px rgba(63, 122, 92, 0.26);
+}
+/* The focused tab is the chosen one (arrow keys choose), so it needs its own ring. */
+.gr-tabs .cc-tab.gr-tab:focus-visible {
+  outline: 2px solid var(--cc-ink);
+  outline-offset: 2px;
+}
+.gr-tab__icon { opacity: 0.6; transition: opacity 0.2s ease; }
+.gr-tab[data-state="active"] .gr-tab__icon { opacity: 1; }
+
+/* Where a panel will be, while the role it's for is read. */
+.gr-wait {
+  height: 14rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--cc-hair);
+  background: linear-gradient(90deg, var(--cc-cream-2) 0%, #fff 50%, var(--cc-cream-2) 100%) 0 0 / 200% 100%;
+  animation: gr-wait 1.4s linear infinite;
+}
+@keyframes gr-wait { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-tab__icon { transition: none; }
+  .gr-wait { animation: none; }
+}

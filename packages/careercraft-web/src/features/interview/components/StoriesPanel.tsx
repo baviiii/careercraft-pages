@@ -163,8 +163,8 @@ function SelectionCriterionDrafter({
           Selection criteria
         </p>
         <p className="mt-1 text-sm text-[color:var(--cc-ink-soft)]">
-          Paste a criterion from the ad. The coach writes a STAR response from your stories above, in your words, within
-          the word limit. It won't invent anything; if no story fits, it says what's missing.
+          Paste a criterion from the ad. The coach drafts a STAR response from your stories, within the word limit,
+          and says what's missing rather than inventing it.
         </p>
       </div>
       <div className="space-y-5 p-5 md:p-6">
@@ -232,8 +232,7 @@ function SelectionCriterionDrafter({
         </div>
         {stories.length === 0 && (
           <p className="text-xs text-[color:var(--cc-ink-soft)]">
-            You have no saved stories yet, so a draft can only use your résumé. Practise a story or two first for a much
-            better response.
+            No saved stories yet, so a draft can only use your résumé. Practise a story or two first.
           </p>
         )}
 

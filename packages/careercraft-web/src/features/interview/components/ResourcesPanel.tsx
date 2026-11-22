@@ -175,7 +175,7 @@ export function ResourcesPanel({ field }: { field?: string }) {
               ) : (
                 ""
               )}
-              , each with its source on the chip.
+              .
             </p>
           )}
         </div>
@@ -291,7 +291,7 @@ export function ResourcesPanel({ field }: { field?: string }) {
             {unavailable
               ? COACH_AVAILABLE
                 ? "Live recommendations couldn't be loaded right now."
-                : "Resources need the interview coach. History still works from Home."
+                : "Resources need the interview coach."
               : "Nothing matches this filter."}
           </p>
           {COACH_AVAILABLE && (

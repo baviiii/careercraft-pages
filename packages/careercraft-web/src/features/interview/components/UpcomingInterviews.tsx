@@ -61,7 +61,7 @@ export function UpcomingInterviews({ onPrepare }: { onPrepare: (jobId: string, t
       </div>
       {plans.some((p) => p.daysLeft === null && p.job.status === "interview") && (
         <p className="mt-2 text-xs text-[color:var(--cc-ash)]">
-          Set the interview date on the job in your tracker and the plan fits itself to the days left.
+          Add the interview date in your tracker and the plan fits the days left.
         </p>
       )}
     </section>

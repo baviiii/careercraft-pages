@@ -1,5 +1,5 @@
 /**
- * The role Interview Prep is working with right now: the saved one from the
+ * The role Interview Prep and Learning are working with right now: the saved one from the
  * profile, unless the learner chose a different role "just this once" — to
  * practise for a backup job without changing what the rest of the app uses.
  * The override lasts for the browser tab and belongs to the signed-in user

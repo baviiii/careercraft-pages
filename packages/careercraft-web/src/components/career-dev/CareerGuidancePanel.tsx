@@ -334,11 +334,9 @@ export default function CareerGuidancePanel({ field }: { field?: string }) {
           <h2 className="st-h mt-2 text-[clamp(26px,3vw,34px)] leading-[1.1]">
             Guidance
           </h2>
-          <p className="st-body mt-2 max-w-xl">
-            {field
-              ? "A specialist's read on where you stand, and a week-by-week roadmap to the job."
-              : "Tell us the job you're going for at the top of the page first. Any job works."}
-          </p>
+          {!field && (
+            <p className="st-body mt-2 max-w-xl">Pick the job you're going for at the top of the page.</p>
+          )}
         </div>
         {Boolean(roadmap || guidance?.trajectoryOptions?.length) && (
           <div className="st-tallies">

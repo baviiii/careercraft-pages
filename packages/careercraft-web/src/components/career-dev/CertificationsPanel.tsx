@@ -345,11 +345,11 @@ export default function CertificationsPanel({ field, level }: { field?: string; 
           <h2 className="cc-cert-h mt-2 text-3xl leading-[1.05] md:text-[40px]">
             {targetField ? <>Credentials for {targetField}</> : "Certifications and licences"}
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[color:var(--cc-ink-soft)]">
-            {targetField
-              ? "What you hold, what this job looks for that you can't prove yet, and what to earn next. Change the job at the top of the page."
-              : "Tell us the job you're going for at the top of the page, and this is aimed at it."}
-          </p>
+          {!targetField && (
+            <p className="mt-3 text-[15px] leading-relaxed text-[color:var(--cc-ink-soft)]">
+              Pick the job you're going for at the top of the page.
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={() => setShowLog((s) => !s)} className="cc-action cc-action--ghost">
@@ -413,8 +413,7 @@ export default function CertificationsPanel({ field, level }: { field?: string; 
                 </button>
               </div>
               <p className="mt-4 text-[13.5px] leading-relaxed text-[color:var(--cc-ink-soft)]">
-                If Faircopy recognises it, the skills it covers count towards your profile, and the next review and plan take it into
-                account.
+                Recognised certifications count towards your skills and your next plan.
               </p>
             </section>
           </motion.div>
@@ -820,8 +819,7 @@ export default function CertificationsPanel({ field, level }: { field?: string; 
           </div>
         ) : (
           <p className="max-w-2xl text-[15px] leading-relaxed text-[color:var(--cc-ink-soft)]">
-            Set a budget and how many hours a week you can study, then press Recommend. You get three certifications in the order to
-            do them, with what each costs, how to prepare and what it opens.
+            Set a budget and your hours a week, then Recommend: three certifications, in order, with costs.
           </p>
         )}
       </Section>

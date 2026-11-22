@@ -1,8 +1,7 @@
 /**
  * Finished drills: how each skill is going, then every drill as a ledger line
  * that opens to show the question, what they wrote and how it was marked.
- * Used in Study (the drill log) and in History (Drills). Renders inside
- * .cc-study.
+ * Used in Study (the drill log). Renders inside .cc-study.
  */
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";

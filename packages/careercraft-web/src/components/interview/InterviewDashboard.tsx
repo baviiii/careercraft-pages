@@ -49,7 +49,7 @@ interface InterviewHomeProps {
   /** Study: start a drill on this skill (or whatever's due), or just open it. */
   onDrill?: (skill?: string) => void;
   onOpenStudy?: () => void;
-  /** History, showing drills. */
+  /** Learning's drill log. */
   onOpenDrillHistory?: () => void;
 }
 
@@ -423,7 +423,7 @@ export default function InterviewHome({
         <p className="cc-kicker">Your record</p>
         <p className="mt-3 cc-font-display text-2xl text-[color:var(--cc-ink)]">No sessions yet.</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--cc-ink-soft)]">
-          Pick a type above and start. Your scores show up here, by type, in the same colours.
+          Your scores show up here after your first interview.
         </p>
         <div className="mt-5 flex justify-center">
           <Legend />

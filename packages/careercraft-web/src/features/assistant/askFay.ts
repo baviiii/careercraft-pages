@@ -33,6 +33,7 @@ const FAY_PAGES = new Map([
   ["/cover-letter", "Cover Letters"],
   ["/tracker", "Job Tracker"],
   ["/interview-prep", "Interview Prep"],
+  ["/learning", "Learning"],
   ["/career-coach", "Career Coach"],
   ["/intelligence", "Career Insights"],
   ["/au-jobs", "Browse Jobs"],

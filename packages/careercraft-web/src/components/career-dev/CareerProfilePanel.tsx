@@ -108,7 +108,7 @@ export default function CareerProfilePanel({ onNavigate }: { onNavigate?: (tab: 
         <EmptyState
           icon={Compass}
           title="Profile not available at the moment"
-          description="We couldn't load your career profile. Make sure the coach is connected and you're signed in, then try again."
+          description="We couldn't load your profile. Try again in a moment."
         >
           <Button variant="outline" onClick={load}>
             <RefreshCw className="w-4 h-4 mr-2" />
@@ -129,7 +129,7 @@ export default function CareerProfilePanel({ onNavigate }: { onNavigate?: (tab: 
       <SectionHeader
         icon={Compass}
         title="Your Career Profile"
-        subtitle="Everything the coach knows about you — and what's still missing."
+        subtitle="What the coach knows, and what's missing."
         action={
           <Button variant="outline" onClick={load} disabled={refreshing}>
             <RefreshCw className="w-4 h-4 mr-2" />
@@ -214,7 +214,7 @@ export default function CareerProfilePanel({ onNavigate }: { onNavigate?: (tab: 
         </h3>
         {profile.skills.tracked === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No skills tracked yet. Run an interview session or a drill and they'll start appearing here.
+            No skills yet. They appear as you practise.
           </p>
         ) : (
           <div className="grid md:grid-cols-2 gap-x-8 gap-y-4">
@@ -347,8 +347,7 @@ export default function CareerProfilePanel({ onNavigate }: { onNavigate?: (tab: 
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No persona yet. Synthesize one from your skills, certifications, scores and resume — it's the memory that
-            makes every coaching answer more personal.
+            No persona yet. Synthesize one from your skills, certifications, scores and résumé.
           </p>
         )}
       </Card>
@@ -361,7 +360,7 @@ export default function CareerProfilePanel({ onNavigate }: { onNavigate?: (tab: 
             Make your coaching sharper
           </h3>
           <p className="text-sm text-muted-foreground mb-3">
-            The more of these the coach has, the more personalized every plan, question and recommendation becomes:
+            Each of these makes the coach's advice more personal:
           </p>
           <ul className="space-y-1.5">
             {profile.missingSignals.map((s, i) => (

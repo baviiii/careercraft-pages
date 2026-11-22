@@ -1,5 +1,5 @@
 /**
- * StudyPanel — the upskilling side of Interview Prep, laid out as a study
+ * StudyPanel — Learning's Study tab, laid out as a study
  * notebook in numbered sections that fold shut:
  *
  *   01 Today's drill — one short exercise on the skill most due; the coach
@@ -9,11 +9,12 @@
  *      explore something; switch, rebuild, delete.
  *   03 Learn it — videos, discussions, courses and guides for the open plan's
  *      skills.
- *   04 Drill log — finished drills and how each skill is going (also in
- *      History, and summed up on Home).
+ *   04 Drill log — every finished drill and how each skill is going (summed
+ *      up on Interview Prep's Practice tab).
  *   05 Explain a concept.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { settleScroll } from "@/lib/settleScroll";
 import { useLocation } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import type { Degradation } from "@/lib/careerCoach";
@@ -45,6 +46,8 @@ export default function StudyPanel({
   drillRequest,
   onDrillRequestHandled,
   onSetUpMock,
+  showLog = false,
+  onShowLogHandled,
 }: {
   field?: string;
   /** From the address bar (?drill=): a skill to drill now, or "due" for whatever's due. */
@@ -52,6 +55,9 @@ export default function StudyPanel({
   onDrillRequestHandled?: () => void;
   /** A plan's mock session: go to the interview setup. */
   onSetUpMock?: () => void;
+  /** Open on the drill log (Interview Prep's "see all drills"). */
+  showLog?: boolean;
+  onShowLogHandled?: () => void;
 }) {
   const { toast } = useToast();
   const plansQuery = useStudyPlans();
@@ -195,6 +201,19 @@ export default function StudyPanel({
     onDrillRequestHandled?.();
   }, [drillRequest]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // "See all drills" from Interview Prep: the drill log, or today's drill
+  // when the only drills are saved ones waiting there. Once the drills are
+  // known, and held in view while the sections above fill in.
+  const [logAsk, setLogAsk] = useState(0);
+  useEffect(() => {
+    if (!showLog || drillsQuery.isLoading) return;
+    const toLog = stats.done > 0 || saved.length === 0;
+    if (toLog) setLogAsk((n) => n + 1);
+    const el = document.getElementById(toLog ? "study-log" : "study-drill");
+    if (el) settleScroll(el);
+    onShowLogHandled?.();
+  }, [showLog, drillsQuery.isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="cc-study space-y-5">
       <CoachNotConnected />
@@ -203,10 +222,6 @@ export default function StudyPanel({
         <div>
           <p className="st-label">{field ? `For ${field}` : "Your study"}</p>
           <h2 className="st-h mt-2 text-[clamp(26px,3vw,34px)] leading-[1.1]">Study</h2>
-          <p className="st-body mt-2 max-w-xl">
-            A short drill each day, plans you can switch between, and the best videos, discussions and guides for
-            each skill.
-          </p>
         </div>
         <div className="st-tallies">
           <div className="st-tally st-tone-wheat">
@@ -305,7 +320,7 @@ export default function StudyPanel({
             onPractise={(skill) => practise(skill)}
           />
         ) : (
-          <p className="st-body pt-4">Build a plan first, and each of its skills gets videos, discussions and guides here.</p>
+          <p className="st-body pt-4">Build a plan, and its skills get videos and guides here.</p>
         )}
       </NotebookSection>
 
@@ -315,6 +330,7 @@ export default function StudyPanel({
         title="Drill log"
         tone="slate"
         defaultOpen={false}
+        openSignal={logAsk}
         summary={
           stats.done
             ? `${stats.done} ${stats.done === 1 ? "drill" : "drills"} done · average ${stats.average !== null ? mark(stats.average) : "—"}/10 over the last ten`
@@ -326,10 +342,21 @@ export default function StudyPanel({
             <SkillProgressCards rows={drills} />
             <DrillLog rows={drills} onPractise={practise} />
           </div>
+        ) : drillsQuery.isLoading ? (
+          <div className="space-y-3 pt-4" aria-busy="true" aria-label="Loading your drills">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-12 animate-pulse rounded-[1rem] bg-[color:var(--cc-cream-2)]" />
+            ))}
+          </div>
+        ) : drillsQuery.isError && !drillsQuery.data ? (
+          <div className="flex flex-wrap items-center gap-3 pt-4">
+            <p className="st-body">Couldn't load your drills.</p>
+            <button type="button" onClick={() => void drillsQuery.refetch()} className="st-textbtn">
+              Try again
+            </button>
+          </div>
         ) : (
-          <p className="st-body pt-4">
-            Nothing yet. Finish a drill and it lands here with what you wrote and how it was marked.
-          </p>
+          <p className="st-body pt-4">Finished drills land here, with your answer and its mark.</p>
         )}
       </NotebookSection>
 

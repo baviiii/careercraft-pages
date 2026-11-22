@@ -43,12 +43,12 @@ const MODES: Array<{ id: InterviewMode; title: string; sub: string }> = [
   {
     id: "realistic",
     title: "Realistic",
-    sub: "Feedback sealed until the debrief — closest to the real room.",
+    sub: "Feedback waits for the debrief, like the real room.",
   },
   {
     id: "coached",
     title: "Coached",
-    sub: "Feedback after every answer. Learn patterns before going realistic.",
+    sub: "Feedback after every answer.",
   },
 ];
 
@@ -329,8 +329,8 @@ export function SetupPanel({
             </p>
             <p className="mt-1 text-sm text-[color:var(--cc-ink-soft)]">
               {field
-                ? `Questions are tuned to ${field}. Change the job at the top of the page.`
-                : "Tell us the job you're going for at the top of the page, then start."}
+                ? `Tuned to ${field}.`
+                : "Pick the job you're going for at the top of the page."}
             </p>
           </div>
         </div>
@@ -414,8 +414,8 @@ export function SetupPanel({
               </div>
               <p className="cc-field-hint">
                 {choice.framework
-                  ? `Story questions target the ${FRAMEWORK_LABEL[choice.framework]}, named the way the role description names them, and your stories are filed under its capabilities.`
-                  : "For government roles: story questions then target the APS or NSW capabilities the panel marks against."}
+                  ? `Story questions follow the ${FRAMEWORK_LABEL[choice.framework]}, and your stories are filed under its capabilities.`
+                  : "Pick APS or NSW for a government role, and story questions follow its capabilities."}
               </p>
             </div>
           )}
@@ -425,8 +425,8 @@ export function SetupPanel({
             label="Job ad"
             hint={
               roundType === "screen"
-                ? "Optional, and worth it here: a recruiter's questions come straight from the ad."
-                : "Optional — paste the ad to aim questions at this exact role."
+                ? "Optional, and worth it: a recruiter asks from the ad."
+                : "Optional: aims the questions at this exact role."
             }
           >
             <textarea

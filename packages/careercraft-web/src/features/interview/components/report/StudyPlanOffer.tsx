@@ -54,20 +54,20 @@ export function StudyPlanOffer({
     if (here.current) {
       // Study takes the plan from here (saved or not) and refreshes its list.
       toast({ title: "Your study plan is ready", description: `${weeks} weeks at ${hours} hours a week.` });
-      navigate("/interview-prep?tab=study", { state: { builtPlan: built } });
+      navigate("/learning", { state: { builtPlan: built } });
       return;
     }
     if (!built.id) {
       toast({
         title: "Your study plan couldn't be saved",
-        description: "Build it again from Interview prep, under Study.",
+        description: "Build it again in Learning, under Study.",
         variant: "destructive",
       });
       return;
     }
     void refreshPlans();
     void forgetSaved("pathway");
-    toast({ title: "Your study plan is ready", description: "It's waiting in Interview prep, under Study." });
+    toast({ title: "Your study plan is ready", description: "It's waiting in Learning, under Study." });
   };
   const { building, build } = useBuild(onBuilt);
 

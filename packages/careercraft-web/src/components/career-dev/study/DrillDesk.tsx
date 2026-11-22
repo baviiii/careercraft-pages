@@ -213,7 +213,7 @@ export function DrillDesk({
     }
   };
 
-  // "Practise it" from Learn it, History or Home.
+  // "Practise it" from Learn it, the drill log, or a link from Interview Prep.
   const lastRequest = useRef(0);
   useEffect(() => {
     if (!request || request.n === lastRequest.current) return;
@@ -363,7 +363,7 @@ export function DrillDesk({
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             disabled={Boolean(result) || marking}
-            placeholder="Write it the way you'd say it. The coach marks it against what a strong answer covers."
+            placeholder="Write it the way you'd say it."
           />
           {!result && (
             <p className="st-small mt-2 text-right st-mono text-[12px]">
@@ -532,8 +532,7 @@ export function DrillDesk({
       ) : (
         <div className="space-y-5">
           <p className="st-body max-w-2xl">
-            One short exercise on the skill that's most due. Write your answer and the coach marks it point by point;
-            the mark moves that skill's level and decides when it comes back.
+            Write one short answer and the coach marks it point by point.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => void start()} className="cc-action">

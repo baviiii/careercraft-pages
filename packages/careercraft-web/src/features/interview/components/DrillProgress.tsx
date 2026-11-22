@@ -1,7 +1,8 @@
 /**
- * Study drills on Home: how many this week, the average mark, what's saved
- * for later, and how the most recent skills are going. Links to Study to do
- * one, and to History for every drill.
+ * Study drills on Interview Prep's Practice tab: how many this week, the
+ * average mark, what's saved for later, and how the most recent skills are
+ * going. Links to Learning's Study to do one, and to its drill log for every
+ * drill.
  */
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { drillStats, mark, useDrills } from "../lib/drills";
