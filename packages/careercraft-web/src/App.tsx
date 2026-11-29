@@ -38,6 +38,7 @@ const MarketTrends = lazy(() => import("./pages/MarketTrends"));
 const PolicyVisualizer = lazy(() => import("./pages/PolicyVisualizer"));
 const CareerCoachPage = lazy(() => import("./pages/CareerCoachPage"));
 const Learning = lazy(() => import("./features/learning/LearningPage"));
+const Networking = lazy(() => import("./features/networking/NetworkingPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const SaveJob = lazy(() => import("./pages/SaveJob"));
 const TryUs = lazy(() => import("./pages/TryUs"));
@@ -184,6 +185,7 @@ const App = () => (
               <Route path="/interview-prep" element={<InterviewPrep />} />
               <Route path="/interview-prep/room" element={<InterviewRoom />} />
               <Route path="/learning" element={<Learning />} />
+              <Route path="/networking" element={<Networking />} />
               <Route path="/au-jobs" element={<BrowseJobs />} />
               <Route path="/job-market-news" element={<MarketNews />} />
               <Route path="/playground" element={<Playground />} />

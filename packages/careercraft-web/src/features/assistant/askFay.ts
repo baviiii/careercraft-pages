@@ -34,6 +34,7 @@ const FAY_PAGES = new Map([
   ["/tracker", "Job Tracker"],
   ["/interview-prep", "Interview Prep"],
   ["/learning", "Learning"],
+  ["/networking", "Networking"],
   ["/career-coach", "Career Coach"],
   ["/intelligence", "Career Insights"],
   ["/au-jobs", "Browse Jobs"],

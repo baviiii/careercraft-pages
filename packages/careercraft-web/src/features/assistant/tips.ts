@@ -38,6 +38,10 @@ export const PAGE_TIPS: Record<string, string[]> = {
     "Study what your interviews showed: a short drill a day, and plans for the bigger gaps.",
     "Certifications and Guidance aim at the job in the Going for card.",
   ],
+  "/networking": [
+    "Events coming up near you for the job in the Going for card, and the groups that run them.",
+    "Each event's date comes from its own listing. Add it to your calendar, then check the page before you go.",
+  ],
   "/au-jobs": [
     "Search Australian job ads here.",
     "Fill in your profile and the results are sorted by how well they suit you.",

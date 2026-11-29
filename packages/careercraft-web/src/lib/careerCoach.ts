@@ -375,6 +375,47 @@ export interface ResourceKit {
   builtAt: string;
 }
 
+/* Grow → Networking: events and groups near the learner (interview-coach-mcp domain/networking.ts). */
+
+export interface NetEvent {
+  title: string;
+  url: string;
+  site: string;
+  /** Read from the page's own text: the first day (YYYY-MM-DD; the 1st for a month-only date). */
+  when: { date: string; precision: "day" | "month"; label: string; time?: string };
+  online: boolean;
+  kind: "meetup" | "networking" | "workshop" | "talk" | "conference" | "careers" | "social";
+  why: string;
+  /** The search's passage from the page, word for word: what the listing itself says. */
+  about?: string;
+}
+
+export interface NetGroup {
+  name: string;
+  url: string;
+  site: string;
+  kind: "professional body" | "meetup group" | "community" | "union" | "network";
+  why: string;
+  /** As for an event: the page's own words. */
+  about?: string;
+}
+
+export interface Networking {
+  field: string;
+  /** The city it was built for, or "Online". */
+  city: string;
+  events: NetEvent[];
+  online: NetEvent[];
+  groups: NetGroup[];
+  /** Each event site's own live search for the job near the city. */
+  browse: Array<{ name: string; url: string; note: string }>;
+  tips: Array<{ tip: string; source: { title: string; url: string; site: string } | null }>;
+  gapsFrom: "guidance" | "skills" | "none";
+  pickedBy: "coach" | "ranked" | "none";
+  reason?: string;
+  builtAt: string;
+}
+
 export interface PathwayDrill {
   skill: string;
   difficulty: string;
@@ -636,6 +677,15 @@ export const careerCoach = {
    */
   async buildResourceKit(input: { field: string; seniority?: string }): Promise<{ kit: ResourceKit; recommendationId: string | null }> {
     return post("/api/resources/kit", input);
+  },
+
+  /**
+   * Grow → Networking for the job near a city (or "Online"): upcoming events,
+   * the groups that run them, and each event site's own search. Saved as
+   * "networking". About half a minute.
+   */
+  async buildNetworking(input: { field: string; city: string; seniority?: string }): Promise<{ networking: Networking; recommendationId: string | null }> {
+    return post("/api/networking", input);
   },
 
   /**

@@ -1,6 +1,6 @@
 /* The "Grow" pages' shell (GrowShell.tsx): Interview Prep in cobalt,
-   Learning in sage. Built on craft.css's hero and tabs; only the tone and
-   the sliding highlight are added here. */
+   Learning in sage, Networking in wheat. Built on craft.css's hero and tabs;
+   only the tone and the sliding highlight are added here. */
 
 /* Hero: the same paper panel, washed in the page's colour. */
 .gr-hero--sage {
@@ -9,8 +9,15 @@
     radial-gradient(ellipse 50% 60% at 0% 100%, var(--cc-wheat-soft), transparent 55%),
     linear-gradient(180deg, #fff 0%, var(--cc-cream) 100%);
 }
+.gr-hero--wheat {
+  background:
+    radial-gradient(ellipse 70% 80% at 100% 0%, var(--cc-wheat-soft), transparent 55%),
+    radial-gradient(ellipse 50% 60% at 0% 100%, var(--cc-rust-soft), transparent 55%),
+    linear-gradient(180deg, #fff 0%, var(--cc-cream) 100%);
+}
 .gr-hero--cobalt .gr-accent { color: var(--cc-rust); }
 .gr-hero--sage .gr-accent { color: var(--cc-signal); }
+.gr-hero--wheat .gr-accent { color: var(--cc-wheat-deep); }
 
 /* Tabs: hug their labels, and let the highlight travel between them. */
 .gr-tabs { width: fit-content; }

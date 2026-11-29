@@ -1,7 +1,7 @@
 /**
  * The coach's saved results: a career read, a roadmap, a certification plan or
  * review, a learning pathway, the weekly note, the coach's read of practice
- * patterns, a resource kit.
+ * patterns, a resource kit, the networking page.
  *
  * The interview coach saves each one whole (ai_recommendations.payload, the
  * same shape its REST response has) against the job it was for (subject), and
@@ -12,6 +12,7 @@
  * Anything that goes wrong here (no row, an error, the columns not migrated
  * yet) is "nothing saved yet": the tab still works, it just starts empty.
  */
+import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 
@@ -25,7 +26,8 @@ export type SavedResultType =
   | "pathway"
   | "weekly_insight"
   | "pattern_analysis"
-  | "resource_kit";
+  | "resource_kit"
+  | "networking";
 
 /**
  * How the coach files a subject or level: trimmed, spaces collapsed,
@@ -89,7 +91,10 @@ export function useLatestSaved<T>(type: SavedResultType, subject: string | null 
 /** After a fresh result is saved, re-read that type so the tab shows the new one. */
 export function useForgetSaved() {
   const queryClient = useQueryClient();
-  return (type: SavedResultType) => queryClient.invalidateQueries({ queryKey: ["coach-saved", type] });
+  return useCallback(
+    (type: SavedResultType) => queryClient.invalidateQueries({ queryKey: ["coach-saved", type] }),
+    [queryClient],
+  );
 }
 
 /** "Saved 3 days ago", for the line above a saved result. */

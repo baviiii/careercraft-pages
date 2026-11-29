@@ -23,6 +23,7 @@ import {
   LifeBuoy,
   Settings,
   TrendingUp,
+  Users,
   X,
 } from "lucide-react";
 import { FaircopyMark } from "@/components/brand/FaircopyMark";
@@ -59,9 +60,10 @@ export const CRAFT_SIDEBAR_LINKS: CraftSidebarLink[] = [
   // Same story as the two above: reachable only from the dashboard's tool grid.
   { icon: Mail, label: "Cover Letters", path: "/cover-letter", group: "craft" },
   { icon: Briefcase, label: "Job Tracker", path: "/tracker", group: "craft" },
-  // Getting ready for the job: practice, learning, and the coach to talk it through.
+  // Getting ready for the job: practice, learning, people in the job, and the coach to talk it through.
   { icon: MessageSquareText, label: "Interview Prep", path: "/interview-prep", group: "grow" },
   { icon: GraduationCap, label: "Learning", path: "/learning", group: "grow" },
+  { icon: Users, label: "Networking", path: "/networking", group: "grow" },
   { icon: Brain, label: "Career Coach", path: "/career-coach", group: "grow" },
   { icon: TrendingUp, label: "Career Insights", path: "/intelligence", group: "market" },
   { icon: Search, label: "Browse Jobs", path: "/au-jobs", group: "market" },

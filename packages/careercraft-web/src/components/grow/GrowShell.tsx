@@ -1,8 +1,9 @@
 /* ───────────────────────────────────────────────────────────
-   The shell the two "Grow" pages share: Interview Prep (practice) and
-   Learning (study and direction). A hero, then tabs whose highlight slides
-   to the one picked while its page fades up. Same shape on both pages, so
-   moving between them reads as one place; the tone tells them apart.
+   The shell the "Grow" pages share: Interview Prep (practice), Learning
+   (study and direction) and Networking (people in the job). A hero, then
+   tabs whose highlight slides to the one picked while its page fades up.
+   Same shape on every page, so moving between them reads as one place; the
+   tone tells them apart.
    ─────────────────────────────────────────────────────────── */
 
 import { motion, useReducedMotion } from "framer-motion";
@@ -11,7 +12,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import "./grow.css";
 
-export type GrowTone = "cobalt" | "sage";
+export type GrowTone = "cobalt" | "sage" | "wheat";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 

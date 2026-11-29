@@ -13,7 +13,7 @@
  * no logo: initials where a tile must show something, nothing in a line of
  * text. Patterns match whole words, so "Java" never matches "JavaScript".
  */
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { careerCoach, CAREER_COACH_AVAILABLE } from "@/lib/careerCoach";
 
@@ -219,6 +219,17 @@ export function useBrandSite(text: string | null | undefined): string | null | u
 }
 
 export const logoUrl = (domain: string) => `https://icons.duckduckgo.com/ip3/${domain}.ico`;
+
+/**
+ * A website's icon to show: its address and what to do if it doesn't load,
+ * or null when there's no plain domain or it didn't load (show initials).
+ */
+export function useSiteLogo(site: string | null | undefined): { src: string; onError: () => void } | null {
+  const [failed, setFailed] = useState<string | null>(null);
+  const domain = validDomain((site ?? "").replace(/^www\./, ""));
+  if (!domain || failed === domain) return null;
+  return { src: logoUrl(domain), onError: () => setFailed(domain) };
+}
 
 /** "Amazon Web Services" → "AW"; "CompTIA" → "CO". */
 export function initials(text: string): string {

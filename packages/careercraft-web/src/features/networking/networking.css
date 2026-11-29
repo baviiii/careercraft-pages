@@ -1,0 +1,774 @@
+/* Grow → Networking. Built on study.css (.cc-study) and the kit's bar and tips
+   (kit.css, .cc-kit): the same paper, tones and gentle arrival. Events are
+   tickets: the day on a stub torn along a perforation, beside what's on and
+   why it's for you; they sit beside a month calendar and open whole over the
+   page. Warm wheat is the page's colour, as in its hero; cobalt is online.
+   Scoped under .cc-net (the hover notes, tooltips and the open ticket render
+   at the end of the page, so they carry .cc-net themselves). */
+
+/* ── Near: the city chips ─────────────────────────────────────── */
+.cc-net.nt-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cc-net .nt-picker__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 2px;
+  font: 600 12.5px/1 'Inter', system-ui, sans-serif;
+  color: var(--st-soft);
+}
+.cc-net .nt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--st-line-strong);
+  background: #fff;
+  font: 600 13px/1 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+  cursor: pointer;
+  transition: background 0.2s var(--st-ease), border-color 0.2s var(--st-ease), color 0.2s var(--st-ease), transform 0.2s var(--st-ease);
+}
+.cc-net .nt-chip:hover { border-color: rgba(180, 135, 44, 0.5); transform: translateY(-1px); }
+.cc-net .nt-chip:active { transform: scale(0.97); }
+.cc-net .nt-chip[aria-pressed="true"] {
+  border-color: rgba(180, 135, 44, 0.55);
+  background: var(--cc-wheat-soft);
+  color: var(--cc-wheat-deep);
+}
+.cc-net .nt-chip:focus-visible { outline: 2px solid var(--cc-ink); outline-offset: 2px; }
+.cc-net .nt-select { position: relative; display: inline-flex; }
+.cc-net .nt-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  margin-top: -5px;
+  border-right: 1.6px solid var(--st-soft);
+  border-bottom: 1.6px solid var(--st-soft);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.cc-net .nt-chip--select { padding-right: 34px; appearance: none; -webkit-appearance: none; }
+
+/* ── Logos: a site's icon on a tile, or initials ──────────────── */
+.cc-net .nt-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--cc-hair), 0 6px 14px -10px rgba(20, 22, 26, 0.5);
+}
+.cc-net .nt-logo img { object-fit: contain; }
+.cc-net .nt-logo--sm { width: 20px; height: 20px; border-radius: 6px; }
+.cc-net .nt-logo--sm img { width: 13px; height: 13px; }
+.cc-net .nt-logo--md { width: 30px; height: 30px; border-radius: 9px; }
+.cc-net .nt-logo--md img { width: 19px; height: 19px; }
+.cc-net .nt-logo--lg { width: 46px; height: 46px; border-radius: 14px; }
+.cc-net .nt-logo--lg img { width: 28px; height: 28px; }
+.cc-net .nt-logo--initials {
+  background: var(--tone-soft, rgba(20, 22, 26, 0.06));
+  box-shadow: none;
+  font: 700 11px/1 'Bricolage Grotesque', 'Inter', sans-serif;
+  color: var(--tone-deep, var(--st-soft));
+}
+.cc-net .nt-logo--sm.nt-logo--initials { font-size: 8.5px; }
+.cc-net .nt-logo--lg.nt-logo--initials { font-size: 16px; }
+
+/* A group on an event site: its initials, the site's icon in the corner. */
+.cc-net .nt-mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--tone-soft), var(--tone-wash));
+  box-shadow: inset 0 0 0 1px var(--tone-soft);
+}
+.cc-net .nt-mark__letters { font: 700 16px/1 'Bricolage Grotesque', 'Inter', sans-serif; letter-spacing: -0.01em; color: var(--tone-deep); }
+.cc-net .nt-mark__badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  padding: 2px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 10px -5px rgba(20, 22, 26, 0.55);
+}
+
+/* ── Events: the calendar beside the tickets ──────────────────── */
+.cc-net .nt-shelf--cal { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 24px; align-items: start; }
+.cc-net .nt-shelf__list { position: relative; min-width: 0; }
+
+.cc-net .nt-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.cc-net .nt-filter {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  font: 600 13px/1 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+  cursor: pointer;
+  transition: color 0.2s var(--st-ease), transform 0.2s var(--st-ease);
+}
+.cc-net .nt-filter:hover { transform: translateY(-1px); }
+.cc-net .nt-filter:active { transform: scale(0.96); }
+.cc-net .nt-filter span { font-weight: 700; color: var(--st-meta); transition: color 0.2s var(--st-ease); }
+.cc-net .nt-filter[aria-pressed="true"] { color: #fff; }
+.cc-net .nt-filter[aria-pressed="true"] span { color: rgba(255, 255, 255, 0.7); }
+.cc-net .nt-filter__pill { position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: var(--cc-ink); }
+.cc-net .nt-filter--day { background: var(--tone-soft); box-shadow: none; color: var(--tone-deep); }
+
+.cc-net .nt-month { display: grid; gap: 12px; }
+.cc-net .nt-month + .nt-month { margin-top: 22px; }
+.cc-net .nt-month__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 700 11.5px/1 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--st-meta);
+}
+.cc-net .nt-month__name::after { content: ""; flex: 1; height: 1px; background: var(--st-line-strong); }
+
+/* ── A ticket ─────────────────────────────────────────────────── */
+.cc-net .nt-tickets { position: relative; display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+/* The shadow is drawn around the ticket's cut shape, notches and all. */
+.cc-net .nt-tickets > li {
+  min-width: 0;
+  filter: drop-shadow(0 0 0.6px rgba(20, 22, 26, 0.34)) drop-shadow(0 12px 16px rgba(20, 22, 26, 0.06));
+}
+.cc-net .nt-ticket {
+  --stub: 96px;
+  --notch: 10px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--stub) minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  transition: transform 0.3s var(--st-ease);
+}
+.cc-net .nt-ticket:hover { transform: translateY(-3px); }
+.cc-net .nt-ticket:active { transform: translateY(-1px) scale(0.996); }
+/* A soft light that follows the mouse. */
+.cc-net .nt-ticket::before,
+.cc-net .nt-group::before,
+.cc-net .nt-site::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(340px circle at var(--mx, -400px) var(--my, -400px), var(--tone-wash, rgba(20, 22, 26, 0.04)), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--st-ease);
+}
+.cc-net .nt-ticket:hover::before,
+.cc-net .nt-group:hover::before,
+.cc-net .nt-site:hover::before { opacity: 1; }
+.cc-net .nt-ticket:hover::before { background: radial-gradient(340px circle at var(--mx, -400px) var(--my, -400px), var(--tone-soft), transparent 70%); }
+
+.cc-net .nt-ticket__stub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 16px 6px;
+  background: linear-gradient(165deg, var(--tone-wash), var(--tone-soft));
+  transition: background 0.3s var(--st-ease);
+}
+/* The perforation. */
+.cc-net .nt-ticket__stub::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--notch) + 5px);
+  bottom: calc(var(--notch) + 5px);
+  right: -1px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--tone) 50%, transparent 0) 0 0 / 2px 8px repeat-y;
+  opacity: 0.4;
+}
+.cc-net .nt-stub { display: grid; justify-items: center; gap: 3px; text-align: center; }
+.cc-net .nt-stub__top,
+.cc-net .nt-stub__mon {
+  font: 700 11px/1 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tone-deep);
+}
+.cc-net .nt-stub__day {
+  font: 600 38px/1 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--st-ink);
+  transition: transform 0.35s var(--st-ease);
+}
+.cc-net .nt-stub__day--month { margin: 4px 0; font-size: 24px; }
+.cc-net .nt-ticket:hover .nt-stub__day { transform: scale(1.08) rotate(-3deg); }
+
+.cc-net .nt-ticket__body { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 15px 18px 14px 22px; }
+.cc-net .nt-ticket__top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cc-net .nt-ticket__meta {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 12.5px/1.2 'Inter', system-ui, sans-serif;
+  color: var(--st-soft);
+}
+.cc-net .nt-ticket__time { color: var(--st-ink); }
+.cc-net .nt-ticket__time::after { content: "·"; margin: 0 7px; color: var(--st-meta); }
+
+/* How soon: a pill, with a beating dot for today and tomorrow. */
+.cc-net .nt-soon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--tone-soft);
+  font: 600 12px/1 'Inter', system-ui, sans-serif;
+  color: var(--tone-deep);
+  white-space: nowrap;
+}
+.cc-net .nt-soon b { padding-right: 6px; border-right: 1px solid var(--tone-soft); font-weight: 700; color: var(--st-ink); }
+.cc-net [data-soon] .nt-soon::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+  animation: nt-beat 1.8s ease-out infinite;
+}
+@keyframes nt-beat {
+  0% { box-shadow: 0 0 0 0 var(--tone-soft); }
+  60% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.cc-net .nt-ticket__title { margin: 0; font: 600 18px/1.3 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; letter-spacing: -0.01em; color: var(--st-ink); }
+.cc-net .nt-ticket__open {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* An underline that draws itself in on hover. */
+.cc-net .nt-ticket__open span {
+  background: linear-gradient(var(--tone), var(--tone)) 0 100% / 0 2px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.35s var(--st-ease);
+}
+.cc-net .nt-ticket:hover .nt-ticket__open span,
+.cc-net .nt-ticket__open:focus-visible span { background-size: 100% 2px; }
+.cc-net .nt-ticket__why {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font: 14px/1.55 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+}
+.cc-net .nt-ticket__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
+.cc-net .nt-ticket__acts { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+/* A click spreads from where it landed. */
+.cc-net .nt-ripple {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: var(--tone-soft);
+  pointer-events: none;
+  animation: nt-ripple 0.65s var(--st-ease) forwards;
+}
+@keyframes nt-ripple {
+  from { transform: scale(0); opacity: 1; }
+  to { transform: scale(32); opacity: 0; }
+}
+
+/* The small actions on an event or a group. */
+.cc-net .nt-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cc-cream);
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  font: 600 12.5px/1 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s var(--st-ease), color 0.2s var(--st-ease), box-shadow 0.2s var(--st-ease), transform 0.2s var(--st-ease);
+}
+.cc-net .nt-act:hover {
+  background: var(--cc-wheat-soft);
+  box-shadow: inset 0 0 0 1px rgba(180, 135, 44, 0.45);
+  color: var(--cc-wheat-deep);
+}
+.cc-net .nt-act:active { transform: scale(0.95); }
+.cc-net .nt-act.is-done { background: var(--cc-signal-soft); box-shadow: inset 0 0 0 1px rgba(63, 122, 92, 0.4); color: var(--cc-signal-deep); }
+.cc-net .nt-act:focus-visible { outline: 2px solid var(--cc-ink); outline-offset: 2px; }
+.cc-net .nt-act__icon { width: 14px; height: 14px; flex: none; transition: transform 0.2s var(--st-ease); }
+.cc-net a.nt-act:hover .nt-act__icon { transform: translate(2px, -2px); }
+.cc-net .nt-pop { animation: st-pop 0.4s var(--st-ease); }
+
+/* ── The calendar ─────────────────────────────────────────────── */
+.cc-net .nt-cal {
+  padding: 16px 14px 14px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong), 0 14px 30px -28px rgba(20, 22, 26, 0.45);
+}
+.cc-net .nt-cal__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.cc-net .nt-cal__month { margin: 0; font: 600 16px/1 'Bricolage Grotesque', 'Inter', sans-serif; color: var(--st-ink); }
+.cc-net .nt-cal__nav {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cc-cream);
+  color: var(--st-text);
+  cursor: pointer;
+  transition: background 0.2s var(--st-ease), transform 0.2s var(--st-ease);
+}
+.cc-net .nt-cal__nav:hover:not(:disabled) { background: var(--tone-soft); color: var(--tone-deep); }
+.cc-net .nt-cal__nav:active:not(:disabled) { transform: scale(0.9); }
+.cc-net .nt-cal__nav:disabled { opacity: 0.35; cursor: default; }
+.cc-net .nt-cal__week,
+.cc-net .nt-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cc-net .nt-cal__week span {
+  padding-bottom: 6px;
+  text-align: center;
+  font: 700 10.5px/1 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--st-meta);
+}
+.cc-net .nt-cal__frame { overflow: hidden; }
+.cc-net .nt-cal__day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  font: 500 13px/1 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-text);
+}
+.cc-net .nt-cal__day.is-past { color: rgba(20, 22, 26, 0.26); }
+.cc-net .nt-cal__day.is-today { box-shadow: inset 0 0 0 1.5px var(--st-ink); font-weight: 700; color: var(--st-ink); }
+.cc-net button.nt-cal__day {
+  padding: 0 0 6px;
+  border: 0;
+  background: var(--tone-soft);
+  font-weight: 700;
+  color: var(--tone-deep);
+  cursor: pointer;
+  transition: transform 0.2s var(--st-ease), background 0.2s var(--st-ease), color 0.2s var(--st-ease), box-shadow 0.2s var(--st-ease);
+}
+.cc-net button.nt-cal__day:hover { transform: scale(1.12); box-shadow: 0 8px 16px -10px rgba(20, 22, 26, 0.6); }
+.cc-net button.nt-cal__day[aria-pressed="true"] { background: var(--tone); color: #fff; box-shadow: 0 8px 18px -8px var(--tone); }
+.cc-net .nt-cal__dots { position: absolute; bottom: 4px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; }
+.cc-net .nt-cal__dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.cc-net .nt-cal__foot { margin: 12px 2px 0; font: 12px/1.45 'Inter', system-ui, sans-serif; color: var(--st-meta); }
+
+/* What's on a day, over the calendar. */
+.cc-net.nt-tip {
+  z-index: 70;
+  max-width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--cc-ink);
+  box-shadow: 0 18px 36px -18px rgba(20, 22, 26, 0.7);
+  color: #fff;
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  animation: nt-note-in 0.18s var(--st-ease);
+}
+.cc-net.nt-tip > *,
+.cc-net.nt-peek > *,
+.cc-net.nt-detail > * { animation: none; }
+.cc-net .nt-tip__day { margin: 0 0 6px; font: 700 11px/1.2 'Inter', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.62); }
+.cc-net .nt-tip__list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font: 600 13px/1.35 'Inter', system-ui, sans-serif; }
+.cc-net .nt-tip__arrow { fill: var(--cc-ink); }
+
+/* ── The hover note: what the listing itself says ─────────────── */
+.cc-net.nt-peek {
+  z-index: 70;
+  width: min(340px, calc(100vw - 32px));
+  outline: none;
+  transform-origin: var(--radix-hover-card-content-transform-origin);
+}
+.cc-net.nt-peek[data-state="open"] { animation: nt-note-in 0.2s var(--st-ease); }
+.cc-net.nt-peek[data-state="closed"] { animation: nt-note-out 0.12s ease-in forwards; }
+@keyframes nt-note-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes nt-note-out { to { opacity: 0; transform: translateY(4px) scale(0.98); } }
+.cc-net .nt-peek__card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 13px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 3px 0 var(--tone), 0 0 0 1px var(--st-line-strong), 0 26px 50px -26px rgba(20, 22, 26, 0.5);
+}
+.cc-net .nt-peek__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 11px/1.2 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tone-deep);
+}
+.cc-net .nt-peek__text { margin: 0; font: 14px/1.55 'Inter', system-ui, sans-serif; color: var(--st-text); }
+.cc-net .nt-peek__text::before { content: "\201C"; }
+.cc-net .nt-peek__text::after { content: "\201D"; }
+.cc-net .nt-peek__hint { margin: 0; font: 12px/1.3 'Inter', system-ui, sans-serif; color: var(--st-meta); }
+.cc-net .nt-peek__arrow { fill: #fff; }
+
+/* ── The whole ticket, over the page ──────────────────────────── */
+.nt-scrim { position: fixed; inset: 0; z-index: 80; background: rgba(20, 22, 26, 0.45); backdrop-filter: blur(3px); }
+.cc-net.nt-detail {
+  position: fixed;
+  z-index: 81;
+  inset: 0;
+  width: min(720px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 50px 100px -40px rgba(20, 22, 26, 0.6), 0 0 0 1px rgba(20, 22, 26, 0.08);
+  outline: none;
+}
+.cc-net.nt-detail--sheet {
+  inset: auto 0 0 0;
+  width: 100%;
+  max-height: 90dvh;
+  margin: 0;
+  border-radius: 24px 24px 0 0;
+}
+.cc-net.nt-detail--sheet::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: rgba(20, 22, 26, 0.18);
+}
+.cc-net .nt-detail__head { display: grid; grid-template-columns: 148px minmax(0, 1fr); }
+.cc-net .nt-detail__stub {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 26px 12px;
+  background: linear-gradient(165deg, var(--tone-wash), var(--tone-soft));
+}
+.cc-net .nt-detail__stub .nt-stub__day { font-size: 60px; }
+.cc-net .nt-detail__stub .nt-stub__day--month { font-size: 34px; }
+.cc-net .nt-detail__stub .nt-stub__top,
+.cc-net .nt-detail__stub .nt-stub__mon { font-size: 12.5px; }
+.cc-net .nt-detail__main { display: grid; align-content: start; gap: 12px; padding: 26px 64px 22px 28px; }
+.cc-net .nt-detail__host { display: flex; align-items: center; gap: 10px; }
+.cc-net .nt-detail__host p { display: grid; gap: 2px; margin: 0; }
+.cc-net .nt-detail__host b { font: 700 14px/1.2 'Inter', system-ui, sans-serif; color: var(--st-ink); }
+.cc-net .nt-detail__host span { font: 12px/1.2 'Inter', system-ui, sans-serif; color: var(--st-meta); }
+.cc-net .nt-detail__title { margin: 0; font: 600 clamp(22px, 3.2vw, 29px)/1.15 'Bricolage Grotesque', 'Inter', sans-serif; letter-spacing: -0.015em; color: var(--st-ink); }
+.cc-net .nt-detail__when { margin: 0; font: 600 14.5px/1.4 'Inter', system-ui, sans-serif; color: var(--tone-deep); }
+.cc-net .nt-detail__pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-net .nt-detail__tear { margin: 0 26px; border-top: 2px dashed var(--st-line-strong); }
+.cc-net .nt-detail__more { display: grid; gap: 20px; padding: 22px 28px 6px; }
+.cc-net .nt-detail__h { margin: 0 0 8px; font: 700 11.5px/1 'Inter', system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--st-meta); }
+.cc-net .nt-detail__why { margin: 0; font: 15.5px/1.6 'Inter', system-ui, sans-serif; color: var(--st-text); }
+.cc-net .nt-detail__about {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--cc-cream);
+  box-shadow: inset 3px 0 0 var(--cc-wheat);
+  font: 14.5px/1.6 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+}
+.cc-net .nt-detail__note { margin: 0; font: 12.5px/1.45 'Inter', system-ui, sans-serif; color: var(--st-meta); }
+.cc-net .nt-detail__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 18px 28px 22px; }
+.cc-net .nt-detail__nav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--st-line);
+  background: rgba(247, 247, 244, 0.94);
+  backdrop-filter: blur(6px);
+}
+.cc-net .nt-detail__nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  font: 600 13px/1 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+  cursor: pointer;
+  transition: transform 0.2s var(--st-ease), box-shadow 0.2s var(--st-ease);
+}
+.cc-net .nt-detail__nav button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cc-ink); }
+.cc-net .nt-detail__nav button:active:not(:disabled) { transform: scale(0.95); }
+.cc-net .nt-detail__nav button:disabled { opacity: 0.4; cursor: default; }
+.cc-net .nt-detail__nav span { font: 600 12.5px/1 'Inter', system-ui, sans-serif; color: var(--st-meta); }
+.cc-net .nt-detail__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  color: var(--st-text);
+  cursor: pointer;
+  transition: transform 0.25s var(--st-ease), background 0.2s var(--st-ease);
+}
+.cc-net .nt-detail__close:hover { transform: rotate(90deg); background: #fff; }
+
+/* ── Groups ───────────────────────────────────────────────────── */
+.cc-net .nt-groups { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.cc-net .nt-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 18px 16px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 3px 0 var(--tone), inset 0 0 0 1px var(--st-line-strong), 0 14px 30px -28px rgba(20, 22, 26, 0.45);
+  /* Backwards, not both: a held last frame would cancel the lift on hover. */
+  animation: st-rise 0.5s var(--st-ease) backwards;
+  transition: transform 0.3s var(--st-ease), box-shadow 0.3s var(--st-ease);
+}
+.cc-net .nt-group:nth-child(2) { animation-delay: 0.06s; }
+.cc-net .nt-group:nth-child(3) { animation-delay: 0.12s; }
+.cc-net .nt-group:nth-child(n + 4) { animation-delay: 0.18s; }
+.cc-net .nt-group:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 3px 0 var(--tone), inset 0 0 0 1px var(--tone-soft), 0 24px 40px -30px rgba(20, 22, 26, 0.55);
+}
+.cc-net .nt-group > * { position: relative; }
+.cc-net .nt-group__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.cc-net .nt-group .nt-mark,
+.cc-net .nt-group .nt-logo--lg { transition: transform 0.35s var(--st-ease); }
+.cc-net .nt-group:hover .nt-mark,
+.cc-net .nt-group:hover .nt-logo--lg { transform: rotate(-5deg) scale(1.06); }
+.cc-net .nt-group__names { display: grid; gap: 2px; }
+.cc-net .nt-group__name {
+  font: 600 19px/1.25 'Bricolage Grotesque', 'Inter', sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--st-ink);
+  text-decoration: none;
+}
+.cc-net .nt-group__name:hover { color: var(--tone-deep); }
+.cc-net .nt-group__arrow { display: inline; width: 15px; height: 15px; margin-left: 4px; vertical-align: -1px; color: var(--st-meta); }
+.cc-net .nt-group__rest { margin: 0; font: 13px/1.4 'Inter', system-ui, sans-serif; color: var(--st-soft); }
+.cc-net .nt-group__why { margin: 0; font: 14px/1.55 'Inter', system-ui, sans-serif; color: var(--st-text); }
+.cc-net .nt-group__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; }
+.cc-net .nt-group__site { display: inline-flex; align-items: center; gap: 7px; font: 600 12px/1 'Inter', system-ui, sans-serif; color: var(--st-soft); }
+
+/* ── Each site's own search ───────────────────────────────────── */
+.cc-net .nt-sites { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.cc-net .nt-site {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 40px 14px 14px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong), 0 12px 26px -26px rgba(20, 22, 26, 0.45);
+  text-decoration: none;
+  transition: transform 0.3s var(--st-ease), box-shadow 0.3s var(--st-ease);
+}
+.cc-net .nt-site:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 1px rgba(20, 22, 26, 0.28), 0 22px 36px -28px rgba(20, 22, 26, 0.55);
+}
+.cc-net .nt-site:active { transform: translateY(-1px) scale(0.98); }
+.cc-net .nt-site:focus-visible { outline: 2px solid var(--cc-ink); outline-offset: 2px; }
+.cc-net .nt-site > * { position: relative; }
+.cc-net .nt-site .nt-logo { transition: transform 0.35s var(--st-ease); }
+.cc-net .nt-site:hover .nt-logo { transform: rotate(-6deg) scale(1.08); }
+.cc-net .nt-site__text { display: grid; gap: 3px; min-width: 0; }
+.cc-net .nt-site__name { font: 700 15px/1.2 'Inter', system-ui, sans-serif; color: var(--st-ink); }
+.cc-net .nt-site__note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: 12.5px/1.35 'Inter', system-ui, sans-serif;
+  color: var(--st-soft);
+}
+.cc-net .nt-site__arrow {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  color: var(--st-meta);
+  transition: transform 0.25s var(--st-ease), color 0.25s var(--st-ease);
+}
+.cc-net .nt-site:hover .nt-site__arrow { transform: translate(3px, -3px); color: var(--st-ink); }
+
+/* ── While the coach looks ────────────────────────────────────── */
+/* Two classes: kit.css may load after this file and its card is blue. */
+.cc-net .kt-building.nt-looking { box-shadow: inset 0 3px 0 var(--cc-wheat), 0 18px 44px -38px rgba(20, 22, 26, 0.3); }
+.cc-net .nt-looking .kt-building__head { color: var(--cc-wheat-deep); }
+.cc-net .nt-looking .kt-building__steps li::before { background: var(--cc-wheat-soft); color: var(--cc-wheat-deep); }
+.cc-net .nt-looking__rows { display: grid; gap: 12px; }
+.cc-net .nt-looking__ticket {
+  --stub: 96px;
+  display: grid;
+  grid-template-columns: var(--stub) 1fr;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 18px;
+  -webkit-mask:
+    radial-gradient(circle 10px at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 10px at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 10px at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 10px at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.cc-net .nt-looking__ticket span { background: linear-gradient(90deg, var(--cc-cream-2) 0%, #fff 50%, var(--cc-cream-2) 100%) 0 0 / 200% 100%; animation: nt-shimmer 1.4s linear infinite; }
+.cc-net .nt-looking__ticket span:first-child { background-color: var(--cc-wheat-soft); background-image: linear-gradient(90deg, rgba(180, 135, 44, 0.14) 0%, rgba(180, 135, 44, 0.06) 50%, rgba(180, 135, 44, 0.14) 100%); }
+.cc-net .nt-looking__ticket:nth-child(2) span { animation-delay: 0.15s; }
+.cc-net .nt-looking__ticket:nth-child(3) span { animation-delay: 0.3s; }
+@keyframes nt-shimmer { to { background-position: -200% 0; } }
+
+/* ── Smaller screens ──────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .cc-net .nt-shelf--cal { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .cc-net .nt-cal { width: 100%; max-width: 380px; }
+  .cc-net .nt-cal__day { aspect-ratio: auto; height: 34px; }
+}
+@media (max-width: 560px) {
+  .cc-net .nt-ticket { --stub: 70px; --notch: 8px; }
+  .cc-net .nt-stub__day { font-size: 28px; }
+  .cc-net .nt-stub__day--month { font-size: 18px; }
+  .cc-net .nt-stub__top,
+  .cc-net .nt-stub__mon { font-size: 10px; }
+  .cc-net .nt-ticket__body { padding: 13px 14px 12px 16px; }
+  .cc-net .nt-ticket__title { font-size: 16.5px; }
+  /* The ticket's two buttons as icons, so they fit beside its kind; the words stay for screen readers. */
+  .cc-net .nt-ticket .nt-act { width: 32px; height: 32px; padding: 0; justify-content: center; }
+  .cc-net .nt-ticket .nt-act__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .cc-net .nt-soon b { display: none; }
+  .cc-net .nt-looking__ticket { --stub: 70px; }
+  .cc-net .nt-cal { max-width: none; }
+  .cc-net .nt-detail__head { grid-template-columns: 104px minmax(0, 1fr); }
+  .cc-net .nt-detail__stub { padding: 26px 8px 20px; }
+  .cc-net .nt-detail__stub .nt-stub__day { font-size: 44px; }
+  .cc-net .nt-detail__main { padding: 28px 52px 18px 18px; }
+  .cc-net .nt-detail__tear { margin: 0 18px; }
+  .cc-net .nt-detail__more { padding: 18px 18px 4px; }
+  .cc-net .nt-detail__acts { padding: 16px 18px 20px; }
+  .cc-net .nt-detail__nav { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-net .nt-ticket,
+  .cc-net .nt-site,
+  .cc-net .nt-group,
+  .cc-net .nt-chip,
+  .cc-net .nt-filter,
+  .cc-net .nt-act,
+  .cc-net .nt-stub__day,
+  .cc-net .nt-site .nt-logo,
+  .cc-net .nt-group .nt-mark,
+  .cc-net .nt-group .nt-logo--lg,
+  .cc-net button.nt-cal__day,
+  .cc-net .nt-detail__close { transition: none; }
+  .cc-net .nt-ticket:hover,
+  .cc-net .nt-site:hover,
+  .cc-net .nt-group:hover,
+  .cc-net .nt-ticket:hover .nt-stub__day,
+  .cc-net .nt-site:hover .nt-logo,
+  .cc-net .nt-group:hover .nt-mark,
+  .cc-net .nt-group:hover .nt-logo--lg,
+  .cc-net button.nt-cal__day:hover,
+  .cc-net .nt-detail__close:hover { transform: none; }
+  .cc-net .nt-group,
+  .cc-net .nt-ripple,
+  .cc-net .nt-pop,
+  .cc-net [data-soon] .nt-soon::before,
+  .cc-net .nt-looking__ticket span,
+  .cc-net.nt-peek[data-state],
+  .cc-net.nt-tip { animation: none; }
+  .cc-net .nt-ripple { display: none; }
+}

@@ -105,6 +105,11 @@ const GUIDES: PageGuide[] = [
     "How do drills work?",
     "Which certification should I get next?",
   ]),
+  page("/networking", "wheat", [
+    "How do I network for my job?",
+    "What should I say at my first meetup?",
+    "Which professional body should I join?",
+  ]),
   page("/au-jobs", "teal", [
     "How are these jobs sorted for me?",
     "How do I save a job to my tracker?",
@@ -192,6 +197,7 @@ export const DESTINATIONS: FayCommand[] = [
     "interview practice mock questions star behavioural behavioral technical phone screen",
   ),
   pageCommand("/learning", "learn learning study plan drill drills resources course courses certificate certification guidance roadmap profile skills"),
+  pageCommand("/networking", "network networking events event meetup meetups eventbrite groups association professional body people near me"),
   {
     id: "/career-coach",
     label: coach?.label ?? "Career Coach",

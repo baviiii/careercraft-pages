@@ -10,7 +10,8 @@
  * posts, then one pass that can only pick pages those returned) and saves it,
  * so the tab opens on the last kit for this job and Refresh builds a new one.
  * A build takes about half a minute and the tab can be left meanwhile: the
- * build in progress is kept outside the component, so coming back picks it up
+ * build in progress is kept outside the component (lib/useCoachBuild, shared
+ * with Networking), so coming back picks it up
  * instead of starting another, and a job is only built for unasked once a
  * visit. A refresh that finds less keeps the saved kit (the coach refuses to
  * replace it, and the page keeps what it shows). The first video comes
@@ -20,22 +21,17 @@
  * link can be saved, started and marked done, which counts towards its skill;
  * saved and started ones sit on top, finished ones at the bottom.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Compass, Library, Loader2, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Compass, Loader2, RotateCcw } from "lucide-react";
 
-import {
-  CAREER_COACH_AVAILABLE,
-  careerCoach,
-  CoachUnavailableError,
-  type KitPick,
-  type ResourceKit,
-} from "@/lib/careerCoach";
-import { supabase } from "@/integrations/supabase/client";
-import { initials, logoUrl, validDomain } from "@/lib/brandLogos";
-import { savedAgo, savedKey, useForgetSaved, useLatestSaved } from "@/lib/savedResults";
+import { CAREER_COACH_AVAILABLE, careerCoach, type KitPick, type ResourceKit } from "@/lib/careerCoach";
+import { initials } from "@/lib/brandLogos";
+import { savedAgo, useLatestSaved } from "@/lib/savedResults";
+import { coachMessage, useCoachBuild } from "@/lib/useCoachBuild";
 import { useMyResources, type MyResource } from "@/features/interview/lib/practiceData";
 import { ResourceProgress } from "@/features/interview/components/ResourceProgress";
+import { SiteIcon, TitleLink } from "./linkParts";
 import { CoachNotConnected } from "./shared";
 import { publishedYear } from "./study/dates";
 import { NotebookSection } from "./study/NotebookSection";
@@ -44,52 +40,6 @@ import "./study.css";
 import "./kit.css";
 
 type Tone = "cobalt" | "sage" | "wheat" | "clay" | "slate";
-
-/* ── Builds in progress, kept across the tab being left and opened again ── */
-
-const builds = new Map<string, Promise<ResourceKit>>();
-/**
- * Jobs already built for once this visit without being asked. A kit with
- * nothing in it isn't saved, so without this every return to the tab would
- * pay for another build.
- */
-const autoBuilt = new Set<string>();
-
-// The next person to sign in on this computer mustn't pick up the last one's build.
-supabase.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_OUT") {
-    builds.clear();
-    autoBuilt.clear();
-  }
-});
-
-function startBuild(field: string, seniority?: string): Promise<ResourceKit> {
-  const key = savedKey(field) ?? field;
-  const running = builds.get(key);
-  if (running) return running;
-  const next = careerCoach
-    .buildResourceKit({ field, ...(seniority && { seniority }) })
-    .then((r) => r.kit)
-    .finally(() => builds.delete(key));
-  builds.set(key, next);
-  return next;
-}
-
-/** What the coach said went wrong, without the transport's wrapping. */
-function coachMessage(e: unknown): string {
-  const raw = e instanceof Error ? e.message : "";
-  const brace = raw.indexOf("{");
-  if (brace >= 0) {
-    try {
-      const body = JSON.parse(raw.slice(brace)) as { error?: unknown };
-      if (typeof body.error === "string" && body.error.trim()) return body.error;
-    } catch {
-      /* cut short or not JSON: fall through */
-    }
-  }
-  if (e instanceof CoachUnavailableError && !/^Career coach error/.test(raw)) return raw;
-  return "The coach couldn't build a kit just now. Try again in a moment.";
-}
 
 /* ── Small pieces ─────────────────────────────────────────────────────────── */
 
@@ -156,44 +106,10 @@ function shelfSummary(picks: KitPick[], empty: string): string {
   return `${count(picks.length, "pick")} · ${sites}${picks.length > 2 ? "…" : ""}`;
 }
 
-function SiteIcon({ pick }: { pick: KitPick }) {
-  const [failed, setFailed] = useState(false);
-  if (pick.source === "career-library" && pick.site === "Career library") {
-    return (
-      <span className="kt-icon kt-icon--library" aria-hidden>
-        <Library className="h-4 w-4" />
-      </span>
-    );
-  }
-  const domain = validDomain(pick.site.replace(/^www\./, ""));
-  if (!domain || failed) {
-    return (
-      <span className="kt-icon kt-icon--initials" aria-hidden>
-        {initials(pick.site || pick.title)}
-      </span>
-    );
-  }
-  return (
-    <span className="kt-icon" aria-hidden>
-      <img src={logoUrl(domain)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-    </span>
-  );
-}
-
-/** A title that links out, its arrow kept on the line with the last word. */
-function TitleLink({ title, url }: { title: string; url: string }) {
-  const words = title.split(" ");
-  const last = words.pop() ?? "";
-  return (
-    <a className="kt-card__title" href={url} target="_blank" rel="noreferrer">
-      {words.length ? `${words.join(" ")} ` : ""}
-      <span className="whitespace-nowrap">
-        {last}
-        <ArrowUpRight className="kt-card__arrow" aria-hidden />
-      </span>
-    </a>
-  );
-}
+/** A pick's icon: the library's mark for its own documents, else the site's. */
+const PickIcon = ({ pick }: { pick: KitPick }) => (
+  <SiteIcon site={pick.site} fallback={pick.title} library={pick.source === "career-library" && pick.site === "Career library"} />
+);
 
 function KitCard({
   pick,
@@ -220,7 +136,7 @@ function KitCard({
         </span>
       )}
       <div className="kt-card__top">
-        <SiteIcon pick={pick} />
+        <PickIcon pick={pick} />
         <p className="kt-card__site">
           {siteLabel(pick)}
           {year ? ` · ${year}` : ""}
@@ -317,79 +233,31 @@ export default function ResourcesPanel({
   /** Start a drill on a skill in Study. */
   onDrill?: (skill: string) => void;
 }) {
-  const forgetSaved = useForgetSaved();
-  const saved = useLatestSaved<{ kit: ResourceKit }>("resource_kit", field);
   const guidance = useLatestSaved<unknown>("career_guidance", field);
   const { data: mine } = useMyResources();
-
-  const [kit, setKit] = useState<ResourceKit | null>(null);
-  // Built on this visit, rather than the saved one opened.
-  const [fresh, setFresh] = useState(false);
-  const [building, setBuilding] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
   const [signals, setSignals] = useState<Record<string, number>>({});
-  const alive = useRef(true);
-  const autoTried = useRef(false);
-  const shown = useRef<ResourceKit | null>(null);
 
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    shown.current = kit;
-  }, [kit]);
-
-  // The kit saved for this job, shown until they refresh. The panel is remounted
-  // when the job changes, so a kit never crosses jobs.
-  useEffect(() => {
-    const s = saved.data;
-    if (!s?.payload?.kit) return;
-    setKit((current) => current ?? webOnly(s.payload.kit));
-  }, [saved.data]);
-
-  const build = useCallback(async () => {
-    if (!field) return;
-    setBuilding(true);
-    setFailure(null);
-    try {
-      const next = webOnly(await startBuild(field, level));
-      // Even when the tab was left meanwhile: coming back then opens on this kit.
-      void forgetSaved("resource_kit");
-      if (!alive.current) return;
-      if (next.pickedBy === "none" && shown.current && shown.current.pickedBy !== "none") {
-        // A kit with nothing in it isn't saved, so the one on screen still stands.
-        setFailure(`Nothing new turned up just now${next.reason ? ` (${next.reason})` : ""}, so this is still your saved kit.`);
-        return;
-      }
-      setKit(next);
-      setFresh(true);
-    } catch (e) {
-      if (alive.current) setFailure(coachMessage(e));
-    } finally {
-      if (alive.current) setBuilding(false);
-    }
-  }, [field, level, forgetSaved]);
-
-  // Still finding out whether a kit is saved: nothing to decide yet.
-  const reading = saved.isLoading || (saved.isFetching && !saved.data);
-
-  // First visit for this job (nothing saved), or a build still running from
-  // before the tab was left: build, or pick that build up. Unasked, a job is
-  // built for at most once a visit; after that it's the learner's button.
-  useEffect(() => {
-    if (autoTried.current || !field || !CAREER_COACH_AVAILABLE) return;
-    const key = savedKey(field) ?? field;
-    if (!builds.has(key)) {
-      if (reading || saved.data || autoBuilt.has(key)) return;
-      autoBuilt.add(key);
-    }
-    autoTried.current = true;
-    void build();
-  }, [field, reading, saved.data, build]);
+  // The saved kit, or one built for this job (the panel is remounted when the
+  // job changes, so a kit never crosses jobs). See lib/useCoachBuild.
+  const {
+    result: kit,
+    fresh,
+    building,
+    failure,
+    reading,
+    build,
+  } = useCoachBuild<ResourceKit>({
+    type: "resource_kit",
+    field,
+    fromSaved: (payload) => {
+      const saved = (payload as { kit?: ResourceKit } | null)?.kit;
+      return saved ? webOnly(saved) : null;
+    },
+    run: () => careerCoach.buildResourceKit({ field: field!, ...(level && { seniority: level }) }).then((r) => r.kit),
+    clean: webOnly,
+    keptMessage: (next) => `Nothing new turned up just now${next.reason ? ` (${next.reason})` : ""}, so this is still your saved kit.`,
+    failMessage: (e) => coachMessage(e, "The coach couldn't build a kit just now. Try again in a moment."),
+  });
 
   const myByLink = useMemo(() => new Map((mine ?? []).map((r) => [linkKey(r.url), r])), [mine]);
   const own = (p: KitPick) => myByLink.get(linkKey(p.url));
