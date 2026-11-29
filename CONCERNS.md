@@ -610,3 +610,89 @@ pays a little extra time.
 
 **Not urgent because:** every account action and AI feature goes through the
 gated paths, and the round trips are cached.
+
+---
+
+## 21. Learning → Resources leans on Hacker News, and lets a launch through
+
+**Mostly resolved 2026-11-28 (not yet pushed):** Resources is now a kit the
+coach builds from the web search, the knowledge base and community posts
+(`build_resource_kit`), with the launch filter in both Hacker News passes and
+tips whose source is always a page the coach was shown. Still open: the last
+bullet below. `find_proven_resources` and `get_proven_tips` stay for MCP
+clients, and `findEvidence`'s on-topic-but-not-evidence thread is still the
+"proof" on interview feedback, certification moves and concept explanations.
+Original note kept below.
+
+**Found:** 2026-11-27, answering where the Resources tab's links come from.
+
+The tab calls the coach's `find_proven_resources` (interview-coach-mcp,
+`src/tools/proof.ts`). The list fills in this order: a Hacker News search
+(tech jobs only), then the career knowledge base, Reddit (no Reddit app key on
+the Lambda, so blocked), Hacker News again, and Wikipedia (which gives no
+resources). It never uses the web search or YouTube that Study's rows use.
+
+- The second Hacker News pass (`adapters/research/hackernews-research.ts`)
+  doesn't drop "Show HN" launches; the first does (`isLaunch`). For
+  "Full-Stack Developer" the first pass kept nothing and the second let
+  through "Show HN: Interviews Chat – Never bomb another job interview with
+  this AI copilot", shown as "Community-recommended for this field".
+- The coach's own suggestions only run when nothing at all was found, so one
+  weak result like that stops them.
+- A proven tip with no post behind it gets a popular Hacker News thread about
+  "<job> interview", picked by a hash of the tip (`findEvidence` in
+  `adapters/grounding/hackernews-client.ts`). It's on the topic, not evidence
+  for that tip, but it shows as the tip's source.
+
+**Why it matters:** the tab says "Community-vetted material" and "the real
+source behind each one". A product launch and a thread picked at random are
+neither.
+
+**Not urgent because:** nothing breaks, and Study's rows already give good
+per-skill links from the web search and YouTube.
+
+**Decide later:** whether Resources uses Study's web search and YouTube, folds
+into Study, or becomes where Guidance's gaps point. The `isLaunch` filter is a
+one-line fix whichever way it goes.
+
+---
+
+## 22. Signing out leaves the last person's results in the page's cache
+
+**Found:** 2026-11-29, in the review of the Resources kit.
+
+Signing out navigates to `/auth` without reloading, and nothing clears
+react-query's cache (`App.tsx`: 5 min fresh, kept 30 min). Many query keys
+don't include the user: `["coach-saved", type, job, level]` (saved Guidance,
+study plans, kits) and `MY_RESOURCES_KEY`, among others. If someone else signs
+in on the same tab and opens a page for the same job, they see the last
+person's cached result until it's fetched again, which is up to 5 minutes for
+a fresh entry. Some queries already avoid this with `staleTime: 0, gcTime: 0`
+(practiceData's stories and answers). The Resources kit clears its own
+in-memory builds on `SIGNED_OUT`.
+
+**Why it matters:** a shared or library computer can show one learner's
+Guidance gaps or saved links to the next.
+
+**Not urgent because:** it takes a sign-out and a different sign-in in the same
+tab within minutes, for the same job. The fix is one `queryClient.clear()` on
+`SIGNED_OUT` in `App.tsx`, but every page's loading behaviour after sign-in
+should be checked when it's added.
+
+---
+
+## 23. The coach's other REST routes stop at the MCP SDK's 60 s
+
+**Found:** 2026-11-29, in the review of the Resources kit.
+
+interview-coach-mcp's REST bridge (`callTool` in `src/server.ts`) uses the MCP
+SDK's 60 s request timeout unless a route sets its own. Only
+`/api/resources/kit` does (240 s). A tool that runs past 60 s returns a 500 to
+the page while it keeps running, and it may still save its result. The Lambda
+allows 300 s (`mcp_timeout_seconds`).
+
+**Why it matters:** a slow model call (each may take up to `LLM_TIMEOUT_MS`,
+60 s) plus research can pass 60 s on Guidance or the study plan, and the page
+shows an error for work that finished.
+
+**Not urgent because:** no route is known to pass 60 s in normal use.

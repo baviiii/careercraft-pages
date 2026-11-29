@@ -1,8 +1,9 @@
 /**
  * Learning (/learning): study and direction for the job in the "Going for"
- * card. Study (drills, plans, videos and guides), Resources, Certifications,
- * Guidance (a strategist's read and a roadmap) and Profile (what the coach
- * knows). Practice lives next door, in Interview Prep; the two share the
+ * card. Study (drills, plans, videos and guides), Resources (a kit for the
+ * job: material for Guidance's gaps, references, guides, interviews, people),
+ * Certifications, Guidance (a strategist's read and a roadmap) and Profile
+ * (what the coach knows). Practice lives next door, in Interview Prep; the two share the
  * role and the shell (components/grow).
  *
  * These tabs used to sit inside Interview Prep, whose old links redirect
@@ -17,10 +18,10 @@ import ActiveRoleProvider from "@/components/career-dev/ActiveRoleProvider";
 import CareerGuidancePanel from "@/components/career-dev/CareerGuidancePanel";
 import CareerProfilePanel from "@/components/career-dev/CareerProfilePanel";
 import CertificationsPanel from "@/components/career-dev/CertificationsPanel";
+import ResourcesPanel from "@/components/career-dev/ResourcesPanel";
 import StudyPanel from "@/components/career-dev/StudyPanel";
 import TargetRoleChip from "@/components/career-dev/TargetRoleChip";
 import { GrowAccent, GrowHero, GrowRise, GrowTabs } from "@/components/grow/GrowShell";
-import { ResourcesPanel } from "@/features/interview/components/ResourcesPanel";
 import { useActiveRole } from "@/hooks/useActiveRole";
 
 import { learningTab, type LearningTab } from "./tabs";
@@ -115,7 +116,20 @@ function Learning() {
                 />
               ),
             },
-            { id: "resources", label: "Resources", icon: Library, content: <ResourcesPanel key={roleKey} field={field} /> },
+            {
+              id: "resources",
+              label: "Resources",
+              icon: Library,
+              content: (
+                <ResourcesPanel
+                  key={roleKey}
+                  field={field}
+                  level={seniority}
+                  onNavigate={(next) => setTab(learningTab(next) ?? "study")}
+                  onDrill={(skill) => setSearchParams({ drill: skill })}
+                />
+              ),
+            },
             {
               id: "certifications",
               label: "Certifications",

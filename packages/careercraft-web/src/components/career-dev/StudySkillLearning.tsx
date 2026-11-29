@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Loader2, Play } from "lucide-react";
 import { careerCoach, type SkillVideos, type SkillWeb, type StudyVideo, type WebPick } from "@/lib/careerCoach";
 import { ResourceProgress } from "@/features/interview/components/ResourceProgress";
+import { publishedYear } from "./study/dates";
 
 function views(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M views`;
@@ -26,19 +27,8 @@ function length(seconds: number): string {
   return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 }
 
-/**
- * The year something was published, or nothing. Search providers don't all
- * send a date ("07:30", "unknown"), so only a real, sensible date shows.
- */
-function publishedYear(raw: string | undefined | null): string | null {
-  if (!raw) return null;
-  const t = Date.parse(raw);
-  if (Number.isNaN(t)) return null;
-  const year = new Date(t).getFullYear();
-  return year >= 1995 && year <= new Date().getFullYear() + 1 ? String(year) : null;
-}
-
-function VideoCard({ video, onPractise }: { video: StudyVideo; onPractise: (skill: string) => void }) {
+/** One video: YouTube's thumbnail until clicked, then its own player. Resources shows one too. */
+export function VideoCard({ video, onPractise }: { video: StudyVideo; onPractise: (skill: string) => void }) {
   const [playing, setPlaying] = useState(false);
   const year = publishedYear(video.publishedAt);
   return (

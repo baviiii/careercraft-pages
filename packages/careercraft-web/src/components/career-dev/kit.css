@@ -1,0 +1,361 @@
+/* Learning → Resources: the kit. Built on study.css (.cc-study): the same
+   paper, tones and gentle arrival, and the same rules (sentence-case labels,
+   colour that means something). One card per page: the site's icon, what kind
+   of thing it is, the title, and the coach's line on why it's for you. The
+   first thing to open wears a stamp; gaps wear Guidance's strip and pill, so
+   the two tabs read as one. Scoped under .cc-kit. */
+
+/* ── The bar: what's in this kit, and Refresh ─────────────────── */
+.cc-kit .kt-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cc-kit .kt-index {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  margin: -3px;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cc-kit .kt-index::-webkit-scrollbar { display: none; }
+.cc-kit .kt-index__chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 7px 6px 13px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  font: 600 13px/1 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, color 0.2s ease, transform 0.2s var(--st-ease);
+}
+.cc-kit .kt-index__chip span {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tone-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-deep);
+}
+.cc-kit .kt-index__chip:hover { box-shadow: inset 0 0 0 1.5px var(--tone); color: var(--tone-deep); transform: translateY(-1px); }
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.cc-kit .kt-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.cc-kit .kt-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong), 0 14px 30px -28px rgba(20, 22, 26, 0.45);
+  transition: transform 0.3s var(--st-ease), box-shadow 0.3s var(--st-ease);
+  animation: st-rise 0.45s var(--st-ease) both;
+}
+.cc-kit .kt-card:nth-child(2) { animation-delay: 0.06s; }
+.cc-kit .kt-card:nth-child(3) { animation-delay: 0.12s; }
+.cc-kit .kt-card:nth-child(n + 4) { animation-delay: 0.18s; }
+/* The section's colour along the top, on hover. */
+.cc-kit .kt-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--tone, var(--cc-rust));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cc-kit .kt-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(--tone-soft, var(--st-line-strong)), 0 24px 44px -30px rgba(20, 22, 26, 0.5); }
+.cc-kit .kt-card:hover::before { opacity: 0.9; }
+.cc-kit .kt-card__top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cc-kit .kt-card__site {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 12.5px/1.3 'Inter', system-ui, sans-serif;
+  color: var(--st-soft);
+}
+.cc-kit .kt-card__title {
+  display: block;
+  font: 600 16.5px/1.4 'Inter', system-ui, sans-serif;
+  color: var(--st-ink);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.cc-kit .kt-card__title:hover { color: var(--cc-rust-deep); }
+.cc-kit .kt-card__arrow {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 5px;
+  vertical-align: -1px;
+  color: var(--st-meta);
+  transition: transform 0.2s var(--st-ease), color 0.2s ease;
+}
+.cc-kit .kt-card__title:hover .kt-card__arrow { transform: translate(2px, -2px); color: currentColor; }
+/* The coach's line: a quiet margin note beside the title, never in place of it. */
+.cc-kit .kt-card__why {
+  padding-left: 12px;
+  box-shadow: inset 2px 0 0 var(--tone-soft, var(--st-line));
+  font: 14.5px/1.55 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+}
+.cc-kit .kt-card__foot { margin-top: auto; padding-top: 4px; }
+
+/* The first thing to open: as tall as the video beside it, a target in its corner. */
+.cc-kit .kt-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+@media (min-width: 900px) { .cc-kit .kt-start--two { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; } }
+.cc-kit .kt-card--featured {
+  gap: 12px;
+  overflow: hidden;
+  padding: 22px 24px 18px;
+  background:
+    radial-gradient(ellipse 80% 120% at 100% 0%, rgba(42, 82, 204, 0.08), transparent 62%),
+    #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(42, 82, 204, 0.26), 0 26px 52px -38px rgba(42, 82, 204, 0.6);
+}
+.cc-kit .kt-card--featured::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -70px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgba(42, 82, 204, 0.09) 0 2px, transparent 2px 24px);
+  pointer-events: none;
+}
+.cc-kit .kt-card--featured > * { position: relative; z-index: 1; }
+.cc-kit .kt-card--featured > .kt-stamp { position: absolute; z-index: 2; }
+.cc-kit .kt-card--featured .kt-card__top { padding-right: 96px; }
+.cc-kit .kt-card--featured .kt-card__title {
+  font: 600 clamp(19px, 2vw, 23px)/1.3 'Bricolage Grotesque', 'Inter', sans-serif;
+  letter-spacing: -0.012em;
+}
+.cc-kit .kt-card--featured .kt-card__why { font-size: 15.5px; }
+.cc-kit .kt-stamp {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 6px 11px;
+  border: 1.5px solid var(--cc-rust);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.85);
+  font: 700 13px/1 'Inter', system-ui, sans-serif;
+  color: var(--cc-rust-deep);
+  transform: rotate(4deg);
+}
+@keyframes kt-stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.6); } to { opacity: 1; transform: rotate(4deg) scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .cc-kit .kt-stamp { animation: kt-stamp 0.55s cubic-bezier(.3, 1.6, .5, 1) 0.3s both; }
+}
+.cc-kit .kt-watch { display: grid; gap: 10px; min-width: 0; }
+/* On the first pick: the gap it closes, in Guidance's colour for gaps. */
+.cc-kit .kt-closes {
+  margin-top: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  /* Solid, so the target behind it doesn't show through. */
+  background: color-mix(in srgb, var(--cc-wheat) 9%, #fff);
+  box-shadow: inset 3px 0 0 var(--cc-wheat);
+}
+.cc-kit .kt-closes__label { font: 600 12.5px/1.3 'Inter', system-ui, sans-serif; color: var(--cc-wheat-deep); }
+.cc-kit .kt-closes__gap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; font: 600 15px/1.4 'Inter', system-ui, sans-serif; color: var(--st-ink); }
+.cc-kit .kt-closes__fix { margin-top: 4px; font: 14px/1.5 'Inter', system-ui, sans-serif; color: var(--st-text); }
+
+/* A site's icon, its initials when it has none, Faircopy's library its own. */
+.cc-kit .kt-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--cc-hair), 0 6px 14px -10px rgba(20, 22, 26, 0.5);
+}
+.cc-kit .kt-icon img { width: 18px; height: 18px; object-fit: contain; }
+.cc-kit .kt-icon--initials {
+  background: var(--tone-soft, rgba(20, 22, 26, 0.06));
+  box-shadow: none;
+  font: 700 12px/1 'Bricolage Grotesque', 'Inter', sans-serif;
+  color: var(--tone-deep, var(--st-soft));
+}
+.cc-kit .kt-icon--library { background: var(--cc-ink); box-shadow: none; color: #fff; }
+
+/* ── Gaps: Guidance's strip and pill ──────────────────────────── */
+.cc-kit .kt-gaps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.cc-kit .kt-from { font: 14px/1.5 'Inter', system-ui, sans-serif; color: var(--st-soft); }
+.cc-kit .kt-gap {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  background: var(--tone-wash);
+  box-shadow: inset 3px 0 0 var(--tone);
+  animation: st-rise 0.4s var(--st-ease) both;
+}
+.cc-kit .kt-gap:nth-child(3) { animation-delay: 0.06s; }
+.cc-kit .kt-gap:nth-child(n + 4) { animation-delay: 0.12s; }
+.cc-kit .kt-gap__head { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.cc-kit .kt-gap__n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--tone-soft);
+  font: 700 14px/1 'Bricolage Grotesque', 'Inter', sans-serif;
+  color: var(--tone-deep);
+}
+.cc-kit .kt-gap__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 600 16.5px/1.4 'Inter', system-ui, sans-serif; color: var(--st-ink); }
+.cc-kit .kt-gap__fix { margin-top: 4px; font: 14.5px/1.55 'Inter', system-ui, sans-serif; color: var(--st-text); }
+.cc-kit .kt-gap__fix span { font-weight: 600; color: var(--tone-deep); }
+.cc-kit .kt-gap__none { padding-left: 42px; }
+@media (max-width: 640px) {
+  .cc-kit .kt-gap { padding: 14px 14px 16px; }
+  .cc-kit .kt-gap__head { grid-template-columns: 30px minmax(0, 1fr); }
+  .cc-kit .kt-gap__head > button { grid-column: 2; justify-self: start; }
+  .cc-kit .kt-gap__none { padding-left: 0; }
+}
+
+/* No gaps known yet: Guidance first. */
+.cc-kit .kt-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--tone-wash);
+  box-shadow: inset 0 0 0 1px var(--tone-soft);
+  color: var(--tone-deep);
+}
+.cc-kit .kt-cta > div { flex: 1; min-width: 200px; }
+.cc-kit .kt-cta__title { font: 600 15.5px/1.45 'Inter', system-ui, sans-serif; color: var(--st-ink); }
+
+/* ── Tips, each with the page it's built on ───────────────────── */
+.cc-kit .kt-tips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.cc-kit .kt-tip {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  animation: st-rise 0.4s var(--st-ease) both;
+}
+.cc-kit .kt-tip:nth-child(2) { animation-delay: 0.06s; }
+.cc-kit .kt-tip:nth-child(3) { animation-delay: 0.12s; }
+.cc-kit .kt-tip__n {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tone-soft);
+  font: 700 15px/1 'Bricolage Grotesque', 'Inter', sans-serif;
+  color: var(--tone-deep);
+}
+.cc-kit .kt-tip__text { font: 500 16px/1.55 'Inter', system-ui, sans-serif; color: var(--st-ink); }
+.cc-kit .kt-tip__src {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font: 600 13px/1.3 'Inter', system-ui, sans-serif;
+  color: var(--st-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--st-line-strong);
+  text-underline-offset: 3px;
+}
+.cc-kit a.kt-tip__src:hover { color: var(--cc-rust-deep); text-decoration-color: currentColor; }
+.cc-kit .kt-tip__src--none { font-weight: 500; color: var(--st-meta); text-decoration: none; }
+
+/* ── Your list, and what's finished ───────────────────────────── */
+/* One column that never grows past the section: a long title is cut, not widened. */
+.cc-kit .kt-mines { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.cc-kit .kt-mine { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 0; border-bottom: 1px solid var(--st-line); }
+.cc-kit .kt-mine:last-child { border-bottom: 0; }
+@media (min-width: 640px) { .cc-kit .kt-mine { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; } }
+.cc-kit .kt-mine__title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 15px/1.4 'Inter', system-ui, sans-serif;
+  color: var(--st-ink);
+}
+.cc-kit .kt-mine__title:hover { color: var(--cc-rust-deep); }
+.cc-kit .kt-finished { border: 1px solid var(--st-line-strong); border-radius: 1.4rem; background: #fff; }
+.cc-kit .kt-finished summary { padding: 18px 22px; font: 600 15px/1.3 'Inter', system-ui, sans-serif; color: var(--st-ink); cursor: pointer; }
+.cc-kit .kt-finished .kt-mines { padding: 0 22px 12px; }
+
+/* ── While the coach builds it ────────────────────────────────── */
+.cc-kit .kt-building {
+  display: grid;
+  gap: 14px;
+  padding: 24px 26px;
+  border: 1px solid var(--st-line-strong);
+  border-radius: 1.4rem;
+  background: #fff;
+  box-shadow: inset 0 3px 0 var(--cc-rust), 0 18px 44px -38px rgba(20, 22, 26, 0.3);
+}
+.cc-kit .kt-building__head { display: flex; align-items: center; gap: 10px; color: var(--cc-rust-deep); }
+.cc-kit .kt-building__title { font: 600 19px/1.3 'Bricolage Grotesque', 'Inter', sans-serif; letter-spacing: -0.01em; color: var(--st-ink); }
+.cc-kit .kt-building__steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: kt-step; }
+.cc-kit .kt-building__steps li { display: flex; gap: 10px; font: 15px/1.5 'Inter', system-ui, sans-serif; color: var(--st-text); counter-increment: kt-step; }
+.cc-kit .kt-building__steps li::before {
+  content: counter(kt-step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(42, 82, 204, 0.11);
+  font: 700 12px/1 'Inter', system-ui, sans-serif;
+  color: var(--cc-rust-deep);
+}
+/* Empty cards, waiting to be filled. */
+.cc-kit .kt-building__shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+.cc-kit .kt-building__shelf span {
+  height: 92px;
+  border-radius: 16px;
+  background: linear-gradient(100deg, var(--cc-cream) 30%, #fff 50%, var(--cc-cream) 70%);
+  background-size: 300% 100%;
+  box-shadow: inset 0 0 0 1px var(--st-line);
+}
+@keyframes kt-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cc-kit .kt-building__shelf span { animation: kt-shimmer 1.6s ease-in-out infinite; }
+  .cc-kit .kt-building__shelf span:nth-child(2) { animation-delay: 0.15s; }
+  .cc-kit .kt-building__shelf span:nth-child(3) { animation-delay: 0.3s; }
+}
+@media (max-width: 640px) {
+  .cc-kit .kt-building { padding: 20px; }
+  .cc-kit .kt-building__shelf { grid-template-columns: 1fr 1fr; }
+  .cc-kit .kt-building__shelf span:nth-child(3) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-kit :is(.kt-card, .kt-index__chip):hover,
+  .cc-kit .kt-card__title:hover .kt-card__arrow { transform: none; }
+}

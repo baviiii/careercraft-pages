@@ -1,7 +1,7 @@
 /**
  * The coach's saved results: a career read, a roadmap, a certification plan or
  * review, a learning pathway, the weekly note, the coach's read of practice
- * patterns.
+ * patterns, a resource kit.
  *
  * The interview coach saves each one whole (ai_recommendations.payload, the
  * same shape its REST response has) against the job it was for (subject), and
@@ -24,7 +24,8 @@ export type SavedResultType =
   | "certification_analysis"
   | "pathway"
   | "weekly_insight"
-  | "pattern_analysis";
+  | "pattern_analysis"
+  | "resource_kit";
 
 /**
  * How the coach files a subject or level: trimmed, spaces collapsed,

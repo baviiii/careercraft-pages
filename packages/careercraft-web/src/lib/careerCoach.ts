@@ -326,6 +326,55 @@ export interface SkillWeb {
 
 export type ResourceStatus = "saved" | "in_progress" | "completed";
 
+/* Learning → Resources: the coach's kit for one job (interview-coach-mcp domain/resource-kit.ts). */
+
+export type KitKind = "guide" | "course" | "standard" | "reference" | "discussion" | "community" | "tool";
+
+/** A page in the kit: always one a search or Faircopy's career library returned. */
+export interface KitPick {
+  title: string;
+  url: string;
+  site: string;
+  /** The coach's line to the learner; empty when it couldn't review the kit. */
+  why: string;
+  kind: KitKind | string;
+  source: "web" | "career-library" | "hacker-news" | "reddit" | string;
+  publishedDate?: string;
+  /** On "start with this": the gap (from 1) it was found for. */
+  forGap?: number;
+}
+
+export interface KitGap {
+  /** As Guidance or the skill matrix names it. */
+  gap: string;
+  severity?: string;
+  /** Guidance's fastest fix. */
+  fix?: string;
+  /** Set when the gap is a tested skill: Study can drill it. */
+  skill?: string;
+  picks: KitPick[];
+}
+
+export interface ResourceKit {
+  field: string;
+  gapsFrom: "guidance" | "skills" | "none";
+  startWith: KitPick | null;
+  gaps: KitGap[];
+  official: KitPick[];
+  guides: KitPick[];
+  interviews: KitPick[];
+  people: KitPick[];
+  /** A skill to watch one lesson on first; its video comes from skillVideos, never saved. */
+  watchSkill: string | null;
+  tips: Array<{ tip: string; source: { title: string; url: string; site: string } | null }>;
+  /** Only when nothing turned up: the coach's own suggestions, each link opening the page or a web search. */
+  suggested: Array<{ title: string; url: string; linkKind: string; why: string; howToFind: string; type: string }>;
+  /** "ranked": in the search engine's order, the coach couldn't review them. */
+  pickedBy: "coach" | "ranked" | "suggested" | "none";
+  reason?: string;
+  builtAt: string;
+}
+
 export interface PathwayDrill {
   skill: string;
   difficulty: string;
@@ -578,6 +627,15 @@ export const careerCoach = {
   /** Practitioners' discussions and courses or guides for one skill (empty, with a reason, when none are good enough). */
   async skillWebResources(input: { skill: string; field?: string; max?: number }): Promise<SkillWeb> {
     return post("/api/study/web", input);
+  },
+
+  /**
+   * Learning → Resources: build and save a kit for the job — material for the
+   * gaps in the latest Guidance read, the job's references, Australian career
+   * guides, interview guides and where people in the job talk. About half a minute.
+   */
+  async buildResourceKit(input: { field: string; seniority?: string }): Promise<{ kit: ResourceKit; recommendationId: string | null }> {
+    return post("/api/resources/kit", input);
   },
 
   /**
