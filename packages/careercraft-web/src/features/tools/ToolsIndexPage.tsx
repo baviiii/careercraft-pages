@@ -58,7 +58,7 @@ export default function ToolsIndexPage() {
             <div className="cc-label text-[rgba(225,224,204,0.85)]">The toolkit</div>
             <h1 className="mt-5 [text-shadow:0_2px_50px_rgba(0,0,0,0.5)]" style={{ color: CREAM }}>
               <span className="block cc-font-display font-medium leading-[0.85] tracking-[-0.04em] text-[20vw] sm:text-[15vw] md:text-[11vw] lg:text-[9.5vw]">
-                Nine <Strong>tools</Strong>
+                Ten <Strong>tools</Strong>
               </span>{" "}
               <span className="mt-5 block cc-font-display text-2xl tracking-tight sm:text-3xl md:text-4xl">for the Australian job search.</span>
             </h1>

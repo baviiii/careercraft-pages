@@ -364,7 +364,7 @@ Figures.displayName = "Figures";
 
 /* ─────────────────────────── TOOLKIT ─────────────────────────── */
 
-/* The nine tools that actually exist in the app, grouped by the stage
+/* The ten tools that actually exist in the app, grouped by the stage
    they help with. The face carries the promise in the reader's words; the
    back carries the specifics. Stages are numbered because they're a rough
    order; the tools inside a stage aren't, because you pick from them. */
@@ -440,6 +440,12 @@ const stages: { n: string; name: string; tools: Tool[] }[] = [
         face: "Rehearse the hard questions before somebody asks them for real.",
         back: "Work through the questions that come up for your role, step into a practice room and answer them properly, then read back how it went.",
         tags: ["Practice room", "Role-specific", "Debrief"],
+      },
+      {
+        title: ["Networking", "events"],
+        face: "Meet the people who hire for your work, at events near you.",
+        back: "Meetups, talks and careers nights in your city, found for the job you want, each with a line on why it suits you. Keep a plan, get ready with what to say, then write a short note to each person you met.",
+        tags: ["Near you", "What to say", "Follow-up notes"],
       },
     ],
   },
@@ -524,7 +530,7 @@ const Toolkit = memo(() => (
   <SkySection id="toolkit" tone="day">
     <CraftSectionHead
       section="The toolkit"
-      title={<>Nine tools.<br /><span className="cc-italic-wonk">One workspace.</span></>}
+      title={<>Ten tools.<br /><span className="cc-italic-wonk">One workspace.</span></>}
       sub={<>Everything from working out what's next to the signed offer. Tap any card to see what it actually does.</>}
     />
 
@@ -668,7 +674,7 @@ const CTA = memo(({ session, navigate }: { session: Session | null; navigate: (t
           Ready to run your job search with less chaos?
         </h2>
         <p className="mt-6 cc-font-editorial text-lg md:text-xl leading-snug text-[color:var(--cc-ink-soft)]">
-          Nine tools and one place to keep it all. Start wherever you are: a question, a résumé, or an interview next week.
+          Ten tools and one place to keep it all. Start wherever you are: a question, a résumé, or an interview next week.
         </p>
         <div className="mt-10 flex items-center justify-center">
           <button

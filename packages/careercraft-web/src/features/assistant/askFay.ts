@@ -29,6 +29,7 @@ const FAY_PAGES = new Map([
   ["/dashboard", "Home"],
   ["/builder", "Résumé Builder"],
   ["/my-resumes", "My Résumés"],
+  ["/linkedin", "LinkedIn"],
   ["/analysis", "ATS Check"],
   ["/cover-letter", "Cover Letters"],
   ["/tracker", "Job Tracker"],

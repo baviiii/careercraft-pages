@@ -1163,3 +1163,20 @@
   .cc-net .nt-tracked::after { display: none; }
   .cc-net .nt-ripple { display: none; }
 }
+
+/* ── Groups to join ───────────────────────────────────────────── */
+.cc-net .nt-join__asked { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--tone-soft); }
+.cc-net .nt-join__label { margin: 0; font: 700 11px/1 'Inter', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tone-deep); }
+.cc-net .nt-join__asked ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cc-net .nt-join__asked a {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: 13.5px/1.4 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+  text-decoration: none;
+}
+.cc-net .nt-join__asked a:hover { color: var(--tone-deep); text-decoration: underline; text-underline-offset: 2px; }
+.cc-net .nt-join__looking { display: flex; align-items: center; gap: 10px; }

@@ -269,6 +269,7 @@ export const GUEST_RETURN_ALLOWLIST = [
   "/rewrite",
   "/cover-letter",
   "/interview-prep",
+  "/networking",
 ] as const;
 
 export type GuestReturnPath = (typeof GUEST_RETURN_ALLOWLIST)[number];

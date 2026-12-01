@@ -74,6 +74,11 @@ const GUIDES: PageGuide[] = [
     "Should I have a different résumé for each job?",
     "How do I fit my résumé on fewer pages?",
   ]),
+  page("/linkedin", "cobalt", [
+    "What makes a good LinkedIn headline?",
+    "How do I get my LinkedIn as a PDF?",
+    "Should my LinkedIn match my résumé?",
+  ]),
   page("/analysis", "sage", [
     "What does my score mean?",
     "How do I raise my score?",
@@ -185,6 +190,7 @@ export const DESTINATIONS: FayCommand[] = [
     run: { go: "/builder" },
   },
   pageCommand("/my-resumes", "resume cv saved list download pdf duplicate rename delete"),
+  pageCommand("/linkedin", "linkedin profile headline about summary skills open to work recruiters"),
   pageCommand("/analysis", "ats score check scan match job ad keywords analysis analyse analyze"),
   pageCommand("/rewrite", "bullet point line rewrite improve stronger wording achievement"),
   pageCommand("/cover-letter", "cover letter write application"),
@@ -197,7 +203,7 @@ export const DESTINATIONS: FayCommand[] = [
     "interview practice mock questions star behavioural behavioral technical phone screen",
   ),
   pageCommand("/learning", "learn learning study plan drill drills resources course courses certificate certification guidance roadmap profile skills"),
-  pageCommand("/networking", "network networking events event meetup meetups eventbrite groups association professional body people near me plan going follow up"),
+  pageCommand("/networking", "network networking events event meetup meetups eventbrite groups association professional body people near me plan going follow up facebook reddit subreddit join"),
   {
     id: "/career-coach",
     label: coach?.label ?? "Career Coach",

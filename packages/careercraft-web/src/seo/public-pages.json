@@ -80,6 +80,11 @@
       "path": "/tools/browse-jobs",
       "title": "Search Australian jobs by fit · Faircopy",
       "description": "Search live Australian job ads, sorted by how well they fit your profile. Filter by hours, remote, pay listed or grad roles, and save to your tracker."
+    },
+    {
+      "path": "/tools/networking",
+      "title": "Networking events near you, for your job · Faircopy",
+      "description": "Meetups, talks and industry events in your Australian city, found for the job you want. Keep a plan, get ready with what to say, and follow up with the people you met."
     }
   ]
 }

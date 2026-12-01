@@ -29,7 +29,11 @@ export type SavedResultType =
   | "resource_kit"
   | "networking"
   /** Networking → Get ready for one event; its subject is the event's link, not a job. */
-  | "event_prep";
+  | "event_prep"
+  /** Networking → Groups to join; one per city, like "networking". */
+  | "net_communities"
+  /** Craft → LinkedIn: the profile written for the job. */
+  | "linkedin_profile";
 
 /**
  * How the coach files a subject or level: trimmed, spaces collapsed,

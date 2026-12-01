@@ -39,6 +39,7 @@ const PolicyVisualizer = lazy(() => import("./pages/PolicyVisualizer"));
 const CareerCoachPage = lazy(() => import("./pages/CareerCoachPage"));
 const Learning = lazy(() => import("./features/learning/LearningPage"));
 const Networking = lazy(() => import("./features/networking/NetworkingPage"));
+const LinkedIn = lazy(() => import("./features/linkedin/LinkedInPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const SaveJob = lazy(() => import("./pages/SaveJob"));
 const TryUs = lazy(() => import("./pages/TryUs"));
@@ -182,6 +183,7 @@ const App = () => (
                   behind auth until there is a server-side rate limit. */}
               <Route path="/try" element={<TryUs />} />
               <Route path="/my-resumes" element={<MyResumes />} />
+              <Route path="/linkedin" element={<LinkedIn />} />
               <Route path="/interview-prep" element={<InterviewPrep />} />
               <Route path="/interview-prep/room" element={<InterviewRoom />} />
               <Route path="/learning" element={<Learning />} />

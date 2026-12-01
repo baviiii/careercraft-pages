@@ -38,8 +38,13 @@ export const PAGE_TIPS: Record<string, string[]> = {
     "Study what your interviews showed: a short drill a day, and plans for the bigger gaps.",
     "Certifications and Guidance aim at the job in the Going for card.",
   ],
+  "/linkedin": [
+    "Your LinkedIn, written for the job in the Going for card, from your résumé.",
+    "Add your LinkedIn as it is now (LinkedIn's Save to PDF) to see what to fix on it.",
+    "LinkedIn doesn't let apps change your profile, so copy each part across.",
+  ],
   "/networking": [
-    "Events coming up near you for the job in the Going for card, and the groups that run them.",
+    "Events coming up near you for the job in the Going for card, the groups that run them, and groups to join online.",
     "Press I'm going to keep an event in Your plan. Open it for Get ready: what to say there, and what to ask.",
     "Each event's date comes from its own listing. Check the page before you go.",
   ],

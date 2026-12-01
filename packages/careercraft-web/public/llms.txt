@@ -1,6 +1,6 @@
 # Faircopy
 
-> Faircopy (faircopy.au) is a career workspace for the Australian job market, built in Adelaide. It helps people work out what's next, get ready for the market and go for the role, with nine tools in one place.
+> Faircopy (faircopy.au) is a career workspace for the Australian job market, built in Adelaide. It helps people work out what's next, get ready for the market and go for the role, with ten tools in one place.
 
 Faircopy reads résumés the Australian way: two pages and a referees section are normal here and don't cost marks. Cover letters are written in Australian English.
 
@@ -15,6 +15,7 @@ Faircopy reads résumés the Australian way: two pages and a referees section ar
 - Career coach: questions about roles, pathways and the market, answered with sources attached. Deepest on South Australia.
 - Browse jobs: live Australian listings from Adzuna, sorted by fit to the user's profile, saved to the tracker in one tap.
 - Market news: work news from Australian outlets ranked for the user's role, plus live ad counts and advertised pay for any role from Adzuna.
+- Networking: meetups, talks and industry events in the user's Australian city or online, found by web search for their job; a plan of the events they're going to, what to say when someone asks what they do (written from their résumé), and short follow-up notes for the people they met.
 
 ## Pages
 
@@ -30,6 +31,7 @@ Faircopy reads résumés the Australian way: two pages and a referees section ar
 - [Career coach: how it works](https://www.faircopy.au/tools/career-coach)
 - [Market news: how it works](https://www.faircopy.au/tools/market-news)
 - [Browse jobs: how it works](https://www.faircopy.au/tools/browse-jobs)
+- [Networking: how it works](https://www.faircopy.au/tools/networking)
 - [About](https://www.faircopy.au/about)
 - [Contact](https://www.faircopy.au/contact)
 - [Privacy policy](https://www.faircopy.au/privacy)

@@ -12,7 +12,7 @@ export type Stage = "figure" | "ready" | "go";
 export const STAGES: Record<Stage, { n: string; name: string; line: string }> = {
   figure: { n: "01", name: "Figure it out", line: "Work out what fits and what the market is doing." },
   ready: { n: "02", name: "Get ready", line: "Get the résumé and the letter into shape." },
-  go: { n: "03", name: "Go for it", line: "Apply, keep track, and practise the interview." },
+  go: { n: "03", name: "Go for it", line: "Apply, keep track, meet people, and practise the interview." },
 };
 
 export interface Tool {
@@ -575,6 +575,106 @@ export const TOOLS: Tool[] = [
       },
     ],
     related: ["job-tracker", "career-coach", "cover-letters"],
+  },
+  {
+    slug: "networking",
+    name: "Networking",
+    stage: "go",
+    h1: "Networking events near you, picked for your job",
+    accent: "picked for your job",
+    lede:
+      "Meetups, talks, careers nights and industry events in your city, found for the job you're going for, each with a line on why it suits you. Keep the ones you're going to in a plan, get ready with what to say, then write to the people you met.",
+    facts: ["Free account", "Cities across Australia", "Notes for the people you meet"],
+    appPath: "/networking",
+    cta: { label: "Find events free" },
+    closing: "Meet the people who hire for your work.",
+    account: "free",
+    shot: {
+      src: "/tools/networking.webp",
+      alt: "Networking: three events in a plan, a December calendar and event tickets for a registered nurse in Adelaide",
+      caption: "A sample page for a registered nurse in Adelaide, with three events in her plan.",
+    },
+    extraShot: {
+      src: "/tools/networking-ready.webp",
+      alt: "An opened event with what to say when someone asks what you do, written from the résumé, and questions to ask",
+      caption: "Get ready: what to say about yourself, from your own résumé, and questions to ask.",
+      path: "faircopy.au/networking",
+    },
+    callouts: [
+      { x: 41.7, y: 10.3, title: "Your plan", body: "The events you've said you're going to, soonest first. Home reminds you in the week before." },
+      { x: 36.8, y: 21.4, title: "After the day", body: "It asks how it went, then helps you write to the people you met." },
+      { x: 93.2, y: 84.7, title: "Why it's for you", body: "Each event says in a line why it suits the job you're going for." },
+      { x: 66.9, y: 91.1, title: "I'm going", body: "One tap keeps an event in your plan. Add it to your calendar too." },
+    ],
+    goodFor: {
+      heading: "Good for",
+      items: [
+        "Finding events in your field when you don't know where to look",
+        "Finding the Facebook groups and subreddits where people in your job talk",
+        "Meeting people from employers you've applied to",
+        "Knowing what to say when someone asks what you do",
+        "Following up after an event, before they forget you",
+        "Graduates and career changers building a network from scratch",
+      ],
+    },
+    steps: [
+      {
+        title: "Pick a city",
+        body: "An Australian capital or regional centre, or online. The coach searches the web for events for your job there, reads each date from the listing, and leaves out past events and pages that only list other events.",
+      },
+      {
+        title: "Keep the ones you're going to",
+        body: "Press I'm going and the event joins your plan. Home reminds you in the week before, and you can add it to Google Calendar or your phone's calendar.",
+      },
+      {
+        title: "Get ready",
+        body: "For any event still to come, the coach writes what to say when someone asks what you do, from your own résumé, plus three questions to ask and one thing to look up first. Practise it lights the words up at a calm speaking pace.",
+      },
+      {
+        title: "Follow up",
+        body: "After the day, add up to five people you met and what you talked about. The coach writes each a short note to send with a LinkedIn invitation. Copy it, find them on LinkedIn, and mark it sent.",
+      },
+    ],
+    background: {
+      heading: "Where do you meet people in your field?",
+      paragraphs: [
+        "You're told to network, but rarely where. The events are spread across Meetup, Eventbrite, Humanitix, TryBooking and professional bodies' own sites, and most searches turn up listing pages and last year's dates.",
+        "Finding an event is only the start, so the page doesn't stop at a list. It helps you say who you are in a few sentences, gives you something to ask, and after the day helps you write to the people you met while they still remember you.",
+      ],
+    },
+    australia: [
+      "Events in Australian capitals and regional centres, or online",
+      "Links to each event site's own search for your job and city, including Australian ones like Humanitix and TryBooking",
+    ],
+    limits: [
+      "Events come from web searches, so some are missed. Each site's own search is linked for a closer look",
+      "Dates and times are read from the listing. Check the event page before you go",
+      "It never signs you up or sends anything. You register on the event's site and send each note yourself",
+      "Notes are written from what you tell the coach about each person. Read them before you send",
+    ],
+    faqs: [
+      {
+        q: "Where do the events come from?",
+        a: "From web searches for your job in your city. No event page is opened: what you see comes from the search results, and every event links to its own page. The page is saved, so it's there next time, and Look again checks for more.",
+      },
+      {
+        q: "Does it work for my job?",
+        a: "It searches for whatever job you're going for. Busy fields in big cities turn up the most. For a small town, try the nearest city, or Online.",
+      },
+      {
+        q: "Does it register me or message anyone?",
+        a: "No. You register on the event's own site, and you send each note yourself, usually with a LinkedIn invitation. Faircopy keeps your plan and your notes so you can come back to them.",
+      },
+      {
+        q: "Does it find Facebook groups and subreddits?",
+        a: "Yes. Groups to join lists Facebook groups, subreddits and LinkedIn groups for your job, your city's first, each with a line on why it suits you. It never joins anything for you: you join on the group's own page. Each site's own search is linked too, Threads included.",
+      },
+      {
+        q: "What does the coach use to write what I say?",
+        a: "Your saved résumé and interview stories, and the job you're going for. If something would make it stronger, like a placement your résumé doesn't mention, it says so.",
+      },
+    ],
+    related: ["interview-practice", "career-coach", "job-tracker"],
   },
 
   /* ─────────────── Figure it out ─────────────── */

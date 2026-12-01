@@ -416,6 +416,55 @@ export interface Networking {
   builtAt: string;
 }
 
+/* Networking → Groups to join (interview-coach-mcp domain/communities.ts). */
+
+export interface NetCommunity {
+  name: string;
+  /** The group's own page. */
+  url: string;
+  platform: "facebook" | "reddit" | "linkedin";
+  /** Who it's for, as its own name and text say. */
+  reach: "city" | "state" | "australia" | "anywhere";
+  /** As the search result says it, e.g. "4.7K members". */
+  members?: string;
+  access?: "private" | "public";
+  why: string;
+  /** The search's passage from the group's own page, word for word. */
+  about?: string;
+  /** A subreddit's threads that the searches turned up, titles as posted. */
+  threads?: Array<{ title: string; url: string }>;
+}
+
+export interface Communities {
+  field: string;
+  /** The city it was built for, or "Online". */
+  city: string;
+  groups: NetCommunity[];
+  pickedBy: "coach" | "ranked" | "none";
+  reason?: string;
+  builtAt: string;
+}
+
+/* Craft → LinkedIn (interview-coach-mcp domain/linkedin.ts). */
+
+export interface LinkedInDraft {
+  headlines: string[];
+  about: string;
+  roles: Array<{ title: string; company: string; text: string; skills: string[] }>;
+  /** The first five are LinkedIn's Top skills. */
+  skills: string[];
+  /** Job titles for Open to work. */
+  openTo: string[];
+  /** Only when their LinkedIn as it is now was sent. */
+  fixes: Array<{ what: string; fix: string }>;
+}
+
+/** What a draft was written from: the résumé's name, and whether their LinkedIn was sent too. */
+export interface LinkedInFrom {
+  resume?: string;
+  linkedin: boolean;
+}
+
 /** One event as the coach is told about it (interview-coach-mcp schemas.ts netEventRef): only a description. */
 export interface NetEventRef {
   title: string;
@@ -710,6 +759,30 @@ export const careerCoach = {
    */
   async buildNetworking(input: { field: string; city: string; seniority?: string }): Promise<{ networking: Networking; recommendationId: string | null }> {
     return post("/api/networking", input);
+  },
+
+  /**
+   * Networking → Groups to join near a city (or "Online"): the Facebook
+   * groups, subreddits and LinkedIn groups for the job. Saved as
+   * "net_communities". About half a minute.
+   */
+  async findCommunities(input: { field: string; city: string; seniority?: string }): Promise<{ communities: Communities; recommendationId: string | null }> {
+    return post("/api/networking/groups", input);
+  },
+
+  /**
+   * Craft → LinkedIn: the learner's profile written for the job, from their
+   * résumé as text and, optionally, their LinkedIn as it is now. Saved as
+   * "linkedin_profile". One model call.
+   */
+  async writeLinkedIn(input: {
+    field?: string;
+    seniority?: string;
+    resume?: string;
+    resumeName?: string;
+    linkedin?: string;
+  }): Promise<{ linkedin: LinkedInDraft; field: string; from: LinkedInFrom; recommendationId: string | null }> {
+    return post("/api/linkedin", input);
   },
 
   /**

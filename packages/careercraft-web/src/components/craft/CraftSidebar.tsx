@@ -13,6 +13,7 @@ import {
   FileText,
   GraduationCap,
   Home,
+  IdCard,
   LogOut,
   Mail,
   PenLine,
@@ -56,6 +57,8 @@ export const CRAFT_SIDEBAR_LINKS: CraftSidebarLink[] = [
   { icon: Home, label: "Home", path: "/dashboard", group: "home" },
   { icon: PenLine, label: "Résumé Builder", path: "/builder", group: "craft" },
   { icon: FileText, label: "My Résumés", path: "/my-resumes", group: "craft" },
+  // The résumé, rewritten for LinkedIn: its headline, About and jobs.
+  { icon: IdCard, label: "LinkedIn", path: "/linkedin", group: "craft" },
   { icon: BarChart3, label: "ATS Check", path: "/analysis", group: "craft" },
   // Same story as the two above: reachable only from the dashboard's tool grid.
   { icon: Mail, label: "Cover Letters", path: "/cover-letter", group: "craft" },
