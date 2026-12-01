@@ -416,6 +416,30 @@ export interface Networking {
   builtAt: string;
 }
 
+/** One event as the coach is told about it (interview-coach-mcp schemas.ts netEventRef): only a description. */
+export interface NetEventRef {
+  title: string;
+  url: string;
+  site?: string;
+  kind?: string;
+  /** As the page shows it: "Thursday 4 December 2026 · 6:00 pm". */
+  when?: string;
+  /** The city, or "Online". */
+  place?: string;
+  why?: string;
+  about?: string;
+}
+
+/** Networking → Get ready, for one event (interview-coach-mcp domain/event-prep.ts). Saved as "event_prep". */
+export interface EventPrep {
+  /** What to say when someone asks what they do: first person, from their own résumé. */
+  intro: string;
+  questions: string[];
+  beforeYouGo: string;
+  /** What their résumé doesn't say that would make the intro stronger. */
+  missing: string | null;
+}
+
 export interface PathwayDrill {
   skill: string;
   difficulty: string;
@@ -686,6 +710,24 @@ export const careerCoach = {
    */
   async buildNetworking(input: { field: string; city: string; seniority?: string }): Promise<{ networking: Networking; recommendationId: string | null }> {
     return post("/api/networking", input);
+  },
+
+  /**
+   * Networking → Get ready for one event: an intro in the learner's words from
+   * their résumé, questions for the people there, one thing to look up first.
+   * Saved as "event_prep" against the event's link. One model call.
+   */
+  async prepEvent(input: { field?: string; seniority?: string; event: NetEventRef }): Promise<{ prep: EventPrep; recommendationId: string | null }> {
+    return post("/api/networking/prep", input);
+  },
+
+  /** After an event: a short note to each person met there (at most five), from the learner's own notes. Not saved by the coach. */
+  async followUpEvent(input: {
+    field?: string;
+    event: NetEventRef;
+    people: Array<{ name: string; note?: string }>;
+  }): Promise<{ notes: Array<{ name: string; note: string }> }> {
+    return post("/api/networking/follow-up", input);
   },
 
   /**

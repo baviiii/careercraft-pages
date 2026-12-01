@@ -197,7 +197,7 @@ export const DESTINATIONS: FayCommand[] = [
     "interview practice mock questions star behavioural behavioral technical phone screen",
   ),
   pageCommand("/learning", "learn learning study plan drill drills resources course courses certificate certification guidance roadmap profile skills"),
-  pageCommand("/networking", "network networking events event meetup meetups eventbrite groups association professional body people near me"),
+  pageCommand("/networking", "network networking events event meetup meetups eventbrite groups association professional body people near me plan going follow up"),
   {
     id: "/career-coach",
     label: coach?.label ?? "Career Coach",

@@ -704,6 +704,381 @@
 .cc-net .nt-looking__ticket:nth-child(3) span { animation-delay: 0.3s; }
 @keyframes nt-shimmer { to { background-position: -200% 0; } }
 
+/* ── Your plan (PlanStrip) ────────────────────────────────────── */
+.cc-net.nt-plan {
+  margin-top: 24px;
+  padding: 14px 16px 16px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(180, 135, 44, 0.07), rgba(180, 135, 44, 0.015)), #fff;
+  box-shadow: inset 0 0 0 1px rgba(180, 135, 44, 0.24), 0 18px 40px -36px rgba(20, 22, 26, 0.4);
+}
+.cc-net .nt-plan__head { display: flex; align-items: center; gap: 12px; }
+/* Where a stub torn off a ticket lands. */
+.cc-net .nt-plan__pocket {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: var(--cc-wheat);
+  box-shadow: 0 10px 20px -12px rgba(138, 102, 32, 0.8), inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+  color: #fff;
+}
+/* The count turns over like a counter: the old number up and out, the new one in. */
+.cc-net .nt-plan__count { position: relative; display: inline-grid; height: 18px; overflow: hidden; }
+.cc-net .nt-plan__count b { grid-area: 1 / 1; display: inline-block; font: 700 15px/18px 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+/* A ring that spreads from the pocket as it catches a stub. */
+.cc-net .nt-plan__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: nt-catch 0.7s ease-out forwards;
+}
+@keyframes nt-catch {
+  from { box-shadow: 0 0 0 0 rgba(180, 135, 44, 0.6); }
+  to { box-shadow: 0 0 0 16px rgba(180, 135, 44, 0); }
+}
+.cc-net .nt-plan__title { margin: 0; font: 600 17px/1.15 'Bricolage Grotesque', 'Inter', sans-serif; color: var(--st-ink); }
+.cc-net .nt-plan__sub { margin: 3px 0 0; font: 12.5px/1.3 'Inter', system-ui, sans-serif; color: var(--st-soft); }
+.cc-net .nt-plan__empty { max-width: 640px; margin: 12px 0 0; font: 13.5px/1.5 'Inter', system-ui, sans-serif; color: var(--st-soft); }
+.cc-net .nt-plan__empty b { color: var(--st-ink); }
+.cc-net .nt-plan__list {
+  display: flex;
+  gap: 10px;
+  margin: 14px -16px -6px;
+  padding: 4px 16px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 16px;
+  scrollbar-width: thin;
+  list-style: none;
+}
+.cc-net .nt-plan__list > li { flex: none; scroll-snap-align: start; }
+.cc-net .nt-plan__stub {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  width: 252px;
+  min-height: 64px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong), 0 10px 20px -18px rgba(20, 22, 26, 0.5);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s var(--st-ease), box-shadow 0.25s var(--st-ease);
+}
+.cc-net .nt-plan__stub:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--tone), 0 16px 26px -20px rgba(20, 22, 26, 0.6); }
+.cc-net .nt-plan__stub:active { transform: scale(0.98); }
+.cc-net .nt-plan__stub:focus-visible { outline: 2px solid var(--cc-ink); outline-offset: 2px; }
+.cc-net .nt-plan__stub[data-phase="done"] { opacity: 0.7; }
+.cc-net .nt-plan__day {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  background: linear-gradient(165deg, var(--tone-wash), var(--tone-soft));
+  font: 700 10px/1 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tone-deep);
+}
+.cc-net .nt-plan__day::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  right: -1px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--tone) 50%, transparent 0) 0 0 / 2px 6px repeat-y;
+  opacity: 0.4;
+}
+.cc-net .nt-plan__day b { font: 600 23px/1 'Bricolage Grotesque', 'Inter', sans-serif; letter-spacing: -0.02em; text-transform: none; color: var(--st-ink); }
+.cc-net .nt-plan__day b.nt-plan__mon { font-size: 15px; letter-spacing: 0; }
+.cc-net .nt-plan__text { display: grid; align-content: center; gap: 4px; min-width: 0; padding: 9px 12px 9px 13px; }
+.cc-net .nt-plan__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: 600 13.5px/1.3 'Inter', system-ui, sans-serif;
+  color: var(--st-ink);
+}
+.cc-net .nt-plan__when { display: flex; align-items: center; gap: 6px; font: 600 12px/1.2 'Inter', system-ui, sans-serif; color: var(--tone-deep); }
+.cc-net .nt-plan__stub[data-phase="ask"] .nt-plan__when::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+  animation: nt-beat 1.8s ease-out infinite;
+}
+
+/* ── Going: the button, and the stamp on the stub ─────────────── */
+.cc-net .nt-going.is-on { background: var(--cc-wheat); box-shadow: inset 0 0 0 1px var(--cc-wheat); color: #fff; }
+.cc-net .nt-going.is-on:hover { background: var(--cc-wheat-deep); box-shadow: inset 0 0 0 1px var(--cc-wheat-deep); color: #fff; }
+.cc-net .nt-stamp {
+  position: absolute;
+  left: 50%;
+  top: 84%;
+  z-index: 1;
+  padding: 4px 7px 3px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  font: 800 11px/1 'Bricolage Grotesque', 'Inter', sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tone-deep, var(--cc-wheat-deep));
+  opacity: 0.92;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  pointer-events: none;
+}
+/* Pressed on when it's added: down from above, a little too hard, then settled. */
+.cc-net .nt-stamp.is-fresh { animation: nt-stamp 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.12s backwards; }
+@keyframes nt-stamp {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-28deg) scale(2.4); }
+  60% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(0.9); }
+  100% { opacity: 0.92; transform: translate(-50%, -50%) rotate(-14deg) scale(1); }
+}
+/* On the open ticket the stub has room for it under the date, so it sits there instead of over it. */
+.cc-net .nt-detail__stub .nt-stamp { position: static; padding: 5px 9px 4px; font-size: 14px; transform: rotate(-10deg); }
+.cc-net .nt-detail__stub .nt-stamp.is-fresh { animation-name: nt-stamp-under; }
+@keyframes nt-stamp-under {
+  0% { opacity: 0; transform: rotate(-24deg) scale(2.4); }
+  60% { opacity: 1; transform: rotate(-8deg) scale(0.9); }
+  100% { opacity: 0.92; transform: rotate(-10deg) scale(1); }
+}
+
+/* A stub in the air, on its way to Your plan (StubFlights). */
+.cc-net.nt-flights > * { animation: none; }
+.cc-net .nt-flight {
+  position: fixed;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  border-radius: 16px 4px 4px 16px;
+  background: linear-gradient(165deg, var(--tone-wash), var(--tone-soft)), #fff;
+  box-shadow: 0 26px 44px -18px rgba(20, 22, 26, 0.55), 0 0 0 1px var(--tone-soft);
+  pointer-events: none;
+  will-change: transform;
+}
+.cc-net .nt-flight::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  right: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--tone) 50%, transparent 0) 0 0 / 2px 8px repeat-y;
+  opacity: 0.6;
+}
+
+/* Paper bits off the "I'm going" button. */
+.cc-net .nt-bit {
+  position: fixed;
+  z-index: 96;
+  margin: -3px 0 0 -3px;
+  border-radius: 1.5px;
+  background: var(--tone);
+  pointer-events: none;
+  will-change: transform;
+}
+.cc-net .nt-bit.is-round { border-radius: 50%; }
+
+/* A company from the job tracker that the listing names: a light passes over it once. */
+.cc-net .nt-tracked { position: relative; gap: 5px; overflow: hidden; background: var(--cc-signal-soft); color: var(--cc-signal-deep); }
+.cc-net .nt-tracked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.85) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: nt-shine 1.2s 0.7s ease-out both;
+  pointer-events: none;
+}
+@keyframes nt-shine { to { transform: translateX(120%); } }
+.cc-net .nt-detail__tracked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--cc-signal-soft);
+  font: 600 14px/1.4 'Inter', system-ui, sans-serif;
+  color: var(--cc-signal-deep);
+}
+.cc-net .nt-detail__tracked svg { flex: none; }
+
+/* ── Get ready (EventPrep) ────────────────────────────────────── */
+.cc-net .nt-prep__offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, rgba(42, 82, 204, 0.06), rgba(180, 135, 44, 0.09));
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+}
+.cc-net .nt-prep__offer p { flex: 1 1 260px; margin: 0; font: 14px/1.5 'Inter', system-ui, sans-serif; color: var(--st-text); }
+.cc-net .nt-prep__writing { display: grid; gap: 9px; padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--st-line-strong); }
+.cc-net .nt-prep__steps { display: grid; gap: 7px; margin: 0 0 4px; padding: 0; list-style: none; }
+.cc-net .nt-prep__steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13.5px/1.3 'Inter', system-ui, sans-serif;
+  color: var(--st-meta);
+  transition: color 0.3s var(--st-ease);
+}
+.cc-net .nt-prep__steps li > span { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--st-line-strong); }
+.cc-net .nt-prep__steps li.is-now { color: var(--st-ink); }
+.cc-net .nt-prep__steps li.is-done { color: var(--cc-signal-deep); }
+.cc-net .nt-prep__writing > span {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--cc-cream-2) 0%, #fff 50%, var(--cc-cream-2) 100%) 0 0 / 200% 100%;
+  animation: nt-shimmer 1.4s linear infinite;
+}
+.cc-net .nt-prep__writing > span:nth-of-type(2) { width: 86%; animation-delay: 0.15s; }
+.cc-net .nt-prep__writing > span:nth-of-type(3) { width: 62%; animation-delay: 0.3s; }
+.cc-net .nt-prep__card { display: grid; gap: 16px; }
+.cc-net .nt-prep__label { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font: 700 12px/1.2 'Inter', system-ui, sans-serif; color: var(--st-soft); }
+/* What you'll say, as a speech bubble. */
+.cc-net .nt-prep__say {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 14px 16px 14px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--cc-ink);
+  color: #fff;
+}
+.cc-net .nt-prep__say .nt-prep__label { margin: 0; color: rgba(255, 255, 255, 0.62); }
+.cc-net .nt-prep__intro { margin: 0; font: 500 17px/1.5 'Bricolage Grotesque', 'Inter', sans-serif; letter-spacing: -0.005em; }
+.cc-net .nt-prep__intro::before { content: "\201C"; }
+.cc-net .nt-prep__intro::after { content: "\201D"; }
+.cc-net .nt-prep__say .nt-act { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); color: #fff; }
+.cc-net .nt-prep__say .nt-act:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.cc-net .nt-prep__say .nt-act.is-done { background: rgba(99, 190, 140, 0.22); color: #fff; }
+.cc-net .nt-prep__say-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cc-net .nt-prep__say .nt-practice.is-on { background: var(--cc-wheat); box-shadow: none; color: #fff; font-variant-numeric: tabular-nums; }
+.cc-net .nt-prep__pace { font: 12.5px/1.3 'Inter', system-ui, sans-serif; color: rgba(255, 255, 255, 0.66); }
+/* Practising: words to come are faint, the one to say now is underlined, those said are bright. */
+.cc-net .nt-prep__intro--prompt span span { color: rgba(255, 255, 255, 0.34); transition: color 0.18s ease; }
+.cc-net .nt-prep__intro--prompt span .is-said { color: #fff; }
+.cc-net .nt-prep__intro--prompt span .is-now {
+  color: #fff;
+  background: linear-gradient(transparent 64%, rgba(180, 135, 44, 0.75) 0) 0 0 / 100% 100% no-repeat;
+}
+.cc-net .nt-ring { flex: none; transform: rotate(-90deg); }
+.cc-net .nt-ring circle { fill: none; stroke-width: 2.4; }
+.cc-net .nt-ring__track { stroke: rgba(255, 255, 255, 0.3); }
+.cc-net .nt-ring__left { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset 0.08s linear; }
+.cc-net .nt-prep__asks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: ask; }
+.cc-net .nt-prep__asks li {
+  position: relative;
+  padding: 10px 14px 10px 46px;
+  border-radius: 14px;
+  background: var(--cc-cream);
+  font: 14.5px/1.5 'Inter', system-ui, sans-serif;
+  color: var(--st-text);
+  counter-increment: ask;
+}
+.cc-net .nt-prep__asks li::before {
+  content: counter(ask);
+  position: absolute;
+  top: 10px;
+  left: 13px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cc-wheat-soft);
+  font: 700 12px/1 'Inter', system-ui, sans-serif;
+  color: var(--cc-wheat-deep);
+}
+.cc-net .nt-prep__before { display: flex; gap: 10px; margin: 0; font: 14px/1.5 'Inter', system-ui, sans-serif; color: var(--st-text); }
+.cc-net .nt-prep__before svg { flex: none; margin-top: 3px; color: var(--cc-wheat-deep); }
+.cc-net .nt-prep__missing { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--cc-wheat-soft); font: 13.5px/1.5 'Inter', system-ui, sans-serif; color: var(--st-text); }
+.cc-net .nt-prep__again { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
+
+/* ── After the day (FollowUp) ─────────────────────────────────── */
+.cc-net .nt-follow { display: grid; gap: 12px; }
+.cc-net .nt-follow .nt-detail__h { margin: 0; }
+.cc-net .nt-follow__ask,
+.cc-net .nt-follow__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cc-net .nt-follow__lede,
+.cc-net .nt-follow__missed { margin: 0; font: 14px/1.5 'Inter', system-ui, sans-serif; color: var(--st-soft); }
+.cc-net .nt-people { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cc-net .nt-person { display: grid; gap: 8px; padding: 10px; border-radius: 16px; background: var(--cc-cream); }
+.cc-net .nt-person__fields { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) 32px; align-items: center; gap: 8px; }
+.cc-net .nt-field {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  font: 14px/1.4 'Inter', system-ui, sans-serif;
+  color: var(--st-ink);
+  transition: box-shadow 0.2s var(--st-ease);
+}
+.cc-net .nt-field::placeholder { color: var(--st-meta); }
+.cc-net .nt-field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--cc-wheat); }
+.cc-net .nt-field:disabled { opacity: 0.6; }
+.cc-net .nt-field--name { font-weight: 600; }
+.cc-net .nt-person__remove {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--st-meta);
+  cursor: pointer;
+  transition: background 0.2s var(--st-ease), color 0.2s var(--st-ease);
+}
+.cc-net .nt-person__remove:hover:not(:disabled) { background: #fff; color: var(--st-ink); }
+.cc-net .nt-person__remove:focus-visible { outline: 2px solid var(--cc-ink); outline-offset: 1px; }
+.cc-net .nt-note { display: grid; gap: 8px; overflow: hidden; }
+.cc-net .nt-note__text { height: auto; padding: 10px 12px; line-height: 1.5; resize: vertical; }
+.cc-net .nt-note__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cc-net .nt-note__foot .st-textbtn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* Sent: the note folds down to a tick and a line. */
+.cc-net .nt-note--sent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--cc-signal-soft);
+  font: 600 13.5px/1.3 'Inter', system-ui, sans-serif;
+  color: var(--cc-signal-deep);
+}
+.cc-net .nt-note--sent .st-textbtn { margin-left: auto; }
+.cc-net .nt-note__tick { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--cc-signal-deep); color: #fff; }
+.cc-net .nt-follow__progress { display: flex; align-items: center; gap: 12px; font: 600 12.5px/1.2 'Inter', system-ui, sans-serif; color: var(--st-soft); }
+.cc-net .nt-follow__bar { flex: 1; max-width: 220px; height: 6px; overflow: hidden; border-radius: 3px; background: var(--st-line); }
+.cc-net .nt-follow__bar span { display: block; height: 100%; border-radius: inherit; background: var(--cc-signal-deep); }
+.cc-net .nt-note__count { margin-right: auto; font: 600 12px/1 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--st-meta); }
+.cc-net .nt-note__count.is-over { color: #B4432A; }
+
 /* ── Smaller screens ──────────────────────────────────────────── */
 @media (max-width: 860px) {
   .cc-net .nt-shelf--cal { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -739,6 +1114,12 @@
   .cc-net .nt-detail__more { padding: 18px 18px 4px; }
   .cc-net .nt-detail__acts { padding: 16px 18px 20px; }
   .cc-net .nt-detail__nav { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .cc-net .nt-detail__stub .nt-stamp { font-size: 12px; }
+  .cc-net .nt-stamp { padding: 3px 5px 2px; font-size: 9.5px; letter-spacing: 0.14em; }
+  .cc-net .nt-plan__stub { width: 224px; }
+  /* Name and the remove button on one line, what you talked about under them. */
+  .cc-net .nt-person__fields { grid-template-columns: minmax(0, 1fr) 32px; }
+  .cc-net .nt-person__fields .nt-field:not(.nt-field--name) { grid-column: 1 / -1; grid-row: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -753,7 +1134,8 @@
   .cc-net .nt-group .nt-mark,
   .cc-net .nt-group .nt-logo--lg,
   .cc-net button.nt-cal__day,
-  .cc-net .nt-detail__close { transition: none; }
+  .cc-net .nt-detail__close,
+  .cc-net .nt-plan__stub { transition: none; }
   .cc-net .nt-ticket:hover,
   .cc-net .nt-site:hover,
   .cc-net .nt-group:hover,
@@ -762,13 +1144,22 @@
   .cc-net .nt-group:hover .nt-mark,
   .cc-net .nt-group:hover .nt-logo--lg,
   .cc-net button.nt-cal__day:hover,
-  .cc-net .nt-detail__close:hover { transform: none; }
+  .cc-net .nt-detail__close:hover,
+  .cc-net .nt-plan__stub:hover,
+  .cc-net .nt-plan__stub:active { transform: none; }
   .cc-net .nt-group,
   .cc-net .nt-ripple,
   .cc-net .nt-pop,
   .cc-net [data-soon] .nt-soon::before,
   .cc-net .nt-looking__ticket span,
   .cc-net.nt-peek[data-state],
-  .cc-net.nt-tip { animation: none; }
+  .cc-net.nt-tip,
+  .cc-net .nt-stamp.is-fresh,
+  .cc-net .nt-detail__stub .nt-stamp.is-fresh,
+  .cc-net .nt-plan__stub[data-phase="ask"] .nt-plan__when::before,
+  .cc-net .nt-prep__writing > span,
+  .cc-net .nt-plan__ring,
+  .cc-net .nt-tracked::after { animation: none; }
+  .cc-net .nt-tracked::after { display: none; }
   .cc-net .nt-ripple { display: none; }
 }

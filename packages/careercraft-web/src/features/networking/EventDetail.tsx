@@ -1,22 +1,29 @@
 /**
  * The whole ticket, over the page: the day, who's running it, why it suits the
  * learner, what the listing says, and every way to act on it (the event page,
- * a calendar, a link to send). The events either side are a button, an arrow
- * key or (on a phone) a swipe away. On a phone it rises from the bottom.
+ * Going, a calendar, a link to send). Before the day it offers Get ready
+ * (EventPrep); after it, for an event in the plan, How did it go (FollowUp).
+ * The events either side are a button, an arrow key or (on a phone) a swipe
+ * away. On a phone it rises from the bottom.
  */
 import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Link2, MapPin, Share2, X } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Check, ChevronLeft, ChevronRight, Link2, MapPin, Share2, X } from "lucide-react";
 
 import type { NetEvent } from "@/lib/careerCoach";
 
 import { googleCalendarUrl } from "./calendar";
-import { countdown, longDate } from "./dates";
+import { countdown, longDate, passed } from "./dates";
+import EventPrep from "./EventPrep";
 import { kindOf, toneOfEvent, useDone } from "./events";
 import { CalendarButton, DateStub } from "./EventTicket";
+import FollowUp from "./FollowUp";
+import { GoingButton, GoingStamp } from "./GoingButton";
 import { bare, platformOf } from "./hosts";
 import { Logo } from "./marks";
+import { usePlans } from "./plans";
+import { trackedIn, trackedLine, useTrackedCompanies } from "./tracked";
 
 const SLIDE = {
   enter: (dir: number) => ({ opacity: 0, x: dir * 48 }),
@@ -31,14 +38,21 @@ export default function EventDetail({
   index,
   today,
   city,
+  field,
+  level,
   onIndex,
   onClose,
   onClosed,
 }: {
-  events: NetEvent[];
+  /** An event from the plan brings the city it was found for. */
+  events: Array<NetEvent & { city?: string }>;
   index: number | null;
   today: string;
-  city: string;
+  /** The page's city, for events that don't bring their own. */
+  city?: string;
+  /** The job and level, for Get ready and the follow-up notes. */
+  field?: string;
+  level?: string;
   onIndex: (i: number) => void;
   onClose: () => void;
   /** After it has gone, with the event it last showed: for focus to go back to that ticket. */
@@ -112,7 +126,7 @@ export default function EventDetail({
                     dragElastic={0.45}
                     onDragEnd={(_, info) => swiped(info)}
                   >
-                    <Ticket event={e} today={today} city={city} />
+                    <Ticket event={e} today={today} city={city} field={field} level={level} />
                   </motion.div>
                 </AnimatePresence>
                 {events.length > 1 && (
@@ -140,17 +154,35 @@ export default function EventDetail({
   );
 }
 
-function Ticket({ event: e, today, city }: { event: NetEvent; today: string; city: string }) {
+function Ticket({
+  event: e,
+  today,
+  city: pageCity = "",
+  field,
+  level,
+}: {
+  event: NetEvent & { city?: string };
+  today: string;
+  city?: string;
+  field?: string;
+  level?: string;
+}) {
+  const stub = useRef<HTMLDivElement>(null);
+  const plan = usePlans().data?.find((p) => p.url === e.url);
+  const tracked = trackedIn(e, useTrackedCompanies().data);
+  const city = e.city || pageCity;
   const kind = kindOf(e);
   const soon = countdown(e.when, today);
   const host = platformOf(e.site);
-  const dated = e.when.precision === "day";
+  const gone = passed(e, today);
+  const dated = e.when.precision === "day" && !gone;
   return (
     <>
       <div className={`nt-detail__head st-tone-${toneOfEvent(e)}`}>
-        <div className="nt-detail__stub">
+        <div className="nt-detail__stub" ref={stub}>
           <DateStub when={e.when} />
           {soon && <span className="nt-soon">{soon}</span>}
+          <GoingStamp url={e.url} />
         </div>
         <div className="nt-detail__main">
           <div className="nt-detail__host">
@@ -186,6 +218,14 @@ function Ticket({ event: e, today, city }: { event: NetEvent; today: string; cit
       </div>
       <div className="nt-detail__tear" aria-hidden />
       <div className="nt-detail__more">
+        {tracked && (
+          <p className="nt-detail__tracked">
+            <BriefcaseBusiness className="h-4 w-4" aria-hidden />
+            <span>
+              {trackedLine(tracked)}, and this listing names them.
+            </span>
+          </p>
+        )}
         {e.why && (
           <section>
             <h3 className="nt-detail__h">Why it's for you</h3>
@@ -198,14 +238,18 @@ function Ticket({ event: e, today, city }: { event: NetEvent; today: string; cit
             <blockquote className="nt-detail__about">{e.about}</blockquote>
           </section>
         )}
-        <p className="nt-detail__note">
-          {e.when.time ? "The date and time are" : "The date is"} read from the listing. Check the event page before you go.
-        </p>
+        {gone ? plan && <FollowUp plan={plan} field={field} /> : <EventPrep event={e} city={city} field={field} level={level} />}
+        {!gone && (
+          <p className="nt-detail__note">
+            {e.when.time ? "The date and time are" : "The date is"} read from the listing. Check the event page before you go.
+          </p>
+        )}
       </div>
       <div className="nt-detail__acts">
         <a className="cc-action cc-action--sm" href={e.url} target="_blank" rel="noreferrer">
-          Details and tickets <ArrowUpRight className="h-4 w-4" aria-hidden />
+          {gone ? "Event page" : "Details and tickets"} <ArrowUpRight className="h-4 w-4" aria-hidden />
         </a>
+        {!gone && <GoingButton event={e} city={city} stub={() => stub.current} />}
         {dated && <CalendarButton event={e} />}
         {dated && (
           <a className="nt-act" href={googleCalendarUrl(e)} target="_blank" rel="noreferrer">

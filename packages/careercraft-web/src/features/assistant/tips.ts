@@ -40,7 +40,8 @@ export const PAGE_TIPS: Record<string, string[]> = {
   ],
   "/networking": [
     "Events coming up near you for the job in the Going for card, and the groups that run them.",
-    "Each event's date comes from its own listing. Add it to your calendar, then check the page before you go.",
+    "Press I'm going to keep an event in Your plan. Open it for Get ready: what to say there, and what to ask.",
+    "Each event's date comes from its own listing. Check the page before you go.",
   ],
   "/au-jobs": [
     "Search Australian job ads here.",

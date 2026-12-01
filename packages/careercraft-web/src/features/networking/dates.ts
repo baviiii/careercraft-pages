@@ -31,6 +31,24 @@ export function upcoming(e: NetEvent, today: string): boolean {
   return e.when.precision === "day" ? e.when.date >= today : e.when.date.slice(0, 7) > today.slice(0, 7);
 }
 
+/** The last day it could be on: its day, or the end of its month when only the month is known. */
+export function lastDayOf(when: When): string {
+  if (when.precision === "day") return when.date;
+  const d = utc(`${when.date.slice(0, 7)}-01`);
+  d.setUTCMonth(d.getUTCMonth() + 1, 0);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Over: past its day, or past its whole month when only the month is known.
+ * Not the opposite of `upcoming`: the city page lists a month-only event only
+ * for a month to come, but one already in someone's plan stays ahead of them
+ * until its month is out.
+ */
+export function passed(e: NetEvent, today: string): boolean {
+  return lastDayOf(e.when) < today;
+}
+
 /** How soon a dated event is: "Today", "Tomorrow", "In 5 days", "In 3 weeks". */
 export function countdown(when: When, today: string): string | null {
   if (when.precision !== "day") return null;

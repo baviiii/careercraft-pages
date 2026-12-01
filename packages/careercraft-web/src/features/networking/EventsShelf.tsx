@@ -20,12 +20,17 @@ export default function EventsShelf({
   events,
   today,
   city,
+  field,
+  level,
   tone,
   withCalendar,
 }: {
   events: NetEvent[];
   today: string;
   city: string;
+  /** The job and level, for Get ready on an open ticket. */
+  field: string;
+  level?: string;
   tone: Tone;
   withCalendar: boolean;
 }) {
@@ -134,7 +139,7 @@ export default function EventsShelf({
                         exit={{ opacity: 0, scale: 0.96 }}
                         transition={{ type: "spring", stiffness: 380, damping: 34, delay: arriving.current ? 0.08 + i * 0.06 : 0 }}
                       >
-                        <EventTicket event={e} today={today} next={e.url === nextUp && !kind && !day} onOpen={() => setOpenUrl(e.url)} />
+                        <EventTicket event={e} today={today} city={city} next={e.url === nextUp && !kind && !day} onOpen={() => setOpenUrl(e.url)} />
                       </motion.li>
                     ))}
                   </AnimatePresence>
@@ -161,6 +166,8 @@ export default function EventsShelf({
         index={opened >= 0 ? opened : null}
         today={today}
         city={city}
+        field={field}
+        level={level}
         onIndex={(i) => setOpenUrl(shown[i]?.url ?? null)}
         onClose={() => setOpenUrl(null)}
         onClosed={backTo}

@@ -568,6 +568,42 @@ export type Database = {
         }
         Relationships: []
       }
+      event_plans: {
+        Row: {
+          created_at: string
+          event: Json
+          event_date: string
+          id: string
+          people: Json
+          status: string
+          updated_at: string
+          url: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event: Json
+          event_date: string
+          id?: string
+          people?: Json
+          status?: string
+          updated_at?: string
+          url: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event?: Json
+          event_date?: string
+          id?: string
+          people?: Json
+          status?: string
+          updated_at?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       interview_answers: {
         Row: {
           answer_text: string

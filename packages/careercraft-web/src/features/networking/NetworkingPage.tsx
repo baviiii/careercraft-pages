@@ -13,7 +13,9 @@
  *
  * Laid out like Learning's Resources: numbered sections that fold shut, built
  * the same way (lib/useCoachBuild, kit.css). Events are tickets beside a
- * month calendar, and open whole over the page (NetworkingBoard).
+ * month calendar, and open whole over the page (NetworkingBoard). Above them,
+ * whatever the city, Your plan: the events they've said they're going to
+ * (PlanStrip), where each stub torn off a ticket lands (StubFlights).
  */
 import { useState } from "react";
 
@@ -28,6 +30,8 @@ import { useLatestSaved } from "@/lib/savedResults";
 import { ONLINE, useHomeCities } from "./cities";
 import CityPicker from "./CityPicker";
 import NetworkingBoard from "./NetworkingBoard";
+import PlanStrip from "./PlanStrip";
+import StubFlights from "./StubFlights";
 
 export default function NetworkingPage() {
   return (
@@ -68,6 +72,11 @@ function NetworkingView() {
           {!settling && <CityPicker city={city} choices={choices} onPick={setPicked} />}
         </div>
       </GrowRise>
+
+      <GrowRise delay={0.08}>
+        <PlanStrip field={field} level={seniority} />
+      </GrowRise>
+      <StubFlights />
 
       <GrowRise delay={0.14}>
         <div className="mt-6 pb-16">

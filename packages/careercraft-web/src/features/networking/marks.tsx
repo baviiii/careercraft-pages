@@ -3,11 +3,15 @@
  * rest of the app shows (lib/brandLogos: DuckDuckGo's icon service, which is
  * sent only the website's address). A group on an event site has no icon of
  * its own we can show (its page isn't fetched), so it gets its initials, with
- * the site's icon in the corner.
+ * the site's icon in the corner. And on an event that names a company in the
+ * learner's job tracker, a pill that says so (tracked.ts).
  */
+import { BriefcaseBusiness } from "lucide-react";
+
 import { initials, useSiteLogo } from "@/lib/brandLogos";
 
 import { platformOf, toneOf } from "./hosts";
+import { trackedLine, type TrackedCompany } from "./tracked";
 
 /** A site's icon on a small tile, or its initials when it has none. */
 export function Logo({ site, name, size = "md" }: { site: string; name: string; size?: "sm" | "md" | "lg" }) {
@@ -22,6 +26,16 @@ export function Logo({ site, name, size = "md" }: { site: string; name: string; 
   return (
     <span className={`nt-logo nt-logo--${size}`} aria-hidden>
       <img src={logo.src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={logo.onError} />
+    </span>
+  );
+}
+
+/** A company from the job tracker that the listing names: "You applied to Canva". */
+export function TrackedPill({ company }: { company: TrackedCompany }) {
+  return (
+    <span className="st-pill nt-tracked">
+      <BriefcaseBusiness className="h-3 w-3" aria-hidden />
+      {trackedLine(company)}
     </span>
   );
 }

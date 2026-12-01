@@ -97,7 +97,7 @@ export default function NetworkingBoard({ field, level, city }: { field: string;
         index: "Coming up",
         n: net.events.length,
         body: net.events.length ? (
-          <EventsShelf events={net.events} today={today} city={city} tone="wheat" withCalendar />
+          <EventsShelf events={net.events} today={today} city={city} field={field} level={level} tone="wheat" withCalendar />
         ) : (
           <p className="st-note">
             Nothing with a date turned up near {city} for the next two months. The groups below post theirs, and each site's own
@@ -115,7 +115,7 @@ export default function NetworkingBoard({ field, level, city }: { field: string;
         index: "Online",
         n: net.online.length,
         body: net.online.length ? (
-          <EventsShelf events={net.online} today={today} city={city} tone="cobalt" withCalendar={online} />
+          <EventsShelf events={net.online} today={today} city={city} field={field} level={level} tone="cobalt" withCalendar={online} />
         ) : (
           <p className="st-note">Nothing online with a date turned up for the next two months. Try each site's own search below.</p>
         ),

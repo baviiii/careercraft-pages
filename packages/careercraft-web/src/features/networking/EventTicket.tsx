@@ -2,9 +2,9 @@
  * One event as a ticket: the day on the stub, what's on and why it suits the
  * learner on the rest. Resting the pointer on it shows what the listing itself
  * says; clicking it (or its title, from the keyboard) opens the whole ticket
- * (EventDetail).
+ * (EventDetail). "I'm going" puts it in Your plan, and stamps the stub.
  */
-import { useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import * as HoverCard from "@radix-ui/react-hover-card";
 import { ArrowUpRight, CalendarCheck, CalendarPlus } from "lucide-react";
 
@@ -13,8 +13,10 @@ import type { NetEvent } from "@/lib/careerCoach";
 import { addToCalendar } from "./calendar";
 import { countdown, longDate, MONTHS, utc, weekdayOf } from "./dates";
 import { kindOf, spotlight, toneOfEvent, useDone } from "./events";
+import { GoingButton, GoingStamp } from "./GoingButton";
 import { bare, platformOf } from "./hosts";
-import { Logo } from "./marks";
+import { Logo, TrackedPill } from "./marks";
+import { trackedIn, useTrackedCompanies } from "./tracked";
 
 /** The stub: the day on a desk-calendar page, or the month when that's all that's known. */
 export function DateStub({ when }: { when: NetEvent["when"] }) {
@@ -64,9 +66,23 @@ interface Ripple {
   y: number;
 }
 
-export function EventTicket({ event: e, today, next = false, onOpen }: { event: NetEvent; today: string; next?: boolean; onOpen: () => void }) {
+export function EventTicket({
+  event: e,
+  today,
+  city,
+  next = false,
+  onOpen,
+}: {
+  event: NetEvent;
+  today: string;
+  city: string;
+  next?: boolean;
+  onOpen: () => void;
+}) {
   const [peek, setPeek] = useState(false);
   const [ripples, setRipples] = useState<Ripple[]>([]);
+  const stub = useRef<HTMLDivElement>(null);
+  const tracked = trackedIn(e, useTrackedCompanies().data);
   const kind = kindOf(e);
   const tone = toneOfEvent(e);
   const soon = countdown(e.when, today);
@@ -94,8 +110,9 @@ export function EventTicket({ event: e, today, next = false, onOpen }: { event: 
       onFocus={(ev) => ev.preventDefault()}
       onBlur={(ev) => ev.preventDefault()}
     >
-      <div className="nt-ticket__stub">
+      <div className="nt-ticket__stub" ref={stub}>
         <DateStub when={e.when} />
+        <GoingStamp url={e.url} />
       </div>
       <div className="nt-ticket__body">
         <div className="nt-ticket__top">
@@ -121,7 +138,9 @@ export function EventTicket({ event: e, today, next = false, onOpen }: { event: 
         <div className="nt-ticket__foot">
           <span className={`st-pill st-tone-${kind.tone}`}>{kind.label}</span>
           {e.online && <span className="st-pill st-tone-cobalt">Online</span>}
+          {tracked && <TrackedPill company={tracked} />}
           <span className="nt-ticket__acts">
+            <GoingButton event={e} city={city} stub={() => stub.current} />
             {e.when.precision === "day" && <CalendarButton event={e} />}
             <a className="nt-act" href={e.url} target="_blank" rel="noreferrer">
               <span className="nt-act__label">Event page</span> <ArrowUpRight className="nt-act__icon" aria-hidden />

@@ -10,7 +10,7 @@
  * Read through React Query so every tab shares one copy: saving a new role on
  * one tab updates all of them, without a reload.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cleanList } from "@/features/onboarding/lib/normalize";
@@ -40,21 +40,38 @@ export function withRoleFirst(existing: unknown, role: string): string[] {
   return uniqueRoles([role, ...(Array.isArray(existing) ? existing : [])]);
 }
 
-/** Keyed into the cache, so switching accounts never shows the previous person's role. */
-function useSessionUserId(): string | null | undefined {
-  const [userId, setUserId] = useState<string | null | undefined>(undefined);
-  useEffect(() => {
-    let live = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (live) setUserId(data.session?.user.id ?? null);
+/* Who's signed in, read once for the whole app: one session read and one
+   listener, however many components ask (Networking has a few per ticket). */
+let sessionUserId: string | null | undefined;
+let watching = false;
+const sessionListeners = new Set<() => void>();
+const setSessionUserId = (id: string | null) => {
+  if (id === sessionUserId) return;
+  sessionUserId = id;
+  sessionListeners.forEach((l) => l());
+};
+const watchSession = (listener: () => void) => {
+  if (!watching) {
+    watching = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      // An auth change that came in first is newer than this read.
+      if (sessionUserId === undefined) setSessionUserId(data.session?.user.id ?? null);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
-    return () => {
-      live = false;
-      data.subscription.unsubscribe();
-    };
-  }, []);
-  return userId;
+    supabase.auth.onAuthStateChange((_event, session) => setSessionUserId(session?.user.id ?? null));
+  }
+  sessionListeners.add(listener);
+  return () => {
+    sessionListeners.delete(listener);
+  };
+};
+
+/**
+ * The signed-in person's id (undefined while it's being read), for keying
+ * their data in the cache, so switching accounts never shows the previous
+ * person's role (or plan, on Networking).
+ */
+export function useSessionUserId(): string | null | undefined {
+  return useSyncExternalStore(watchSession, () => sessionUserId, () => undefined);
 }
 
 interface RoleRow {
