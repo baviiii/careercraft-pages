@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { NetEvent } from "@/lib/careerCoach";
 
 import { passed } from "./dates";
-import { EVENT_KINDS } from "./events";
+import { EVENT_KINDS, listingText } from "./events";
 
 export type PlanStatus = "going" | "went" | "missed";
 
@@ -67,6 +67,7 @@ function readPlan(row: { id: string; url: string; status: string; event: Json; p
       : [];
   });
   const kind = str(e.kind, 20);
+  const about = listingText(e.about);
   return {
     id: row.id,
     url: row.url,
@@ -84,7 +85,7 @@ function readPlan(row: { id: string; url: string; status: string; event: Json; p
       online: e.online === true,
       kind: (Object.prototype.hasOwnProperty.call(EVENT_KINDS, kind) ? kind : "networking") as NetEvent["kind"],
       why: str(e.why, 500),
-      ...(typeof e.about === "string" && e.about && { about: e.about.slice(0, 600) }),
+      ...(about && { about }),
       city: str(e.city, 60),
     },
     people: people.slice(0, PEOPLE_MAX),

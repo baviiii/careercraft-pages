@@ -1,7 +1,8 @@
 /**
  * What the event pieces share: each kind's name and colour, a ticket's
- * colour, the light that follows the mouse across a card, an event as the
- * coach is told about it, and a button's moment of "done".
+ * colour, the light that follows the mouse across a card, a listing's words
+ * as plain text, an event as the coach is told about it, and a button's
+ * moment of "done".
  */
 import { useEffect, useState, type PointerEvent } from "react";
 
@@ -30,6 +31,30 @@ export function spotlight(ev: PointerEvent<HTMLElement>) {
   const r = ev.currentTarget.getBoundingClientRect();
   ev.currentTarget.style.setProperty("--mx", `${ev.clientX - r.left}px`);
   ev.currentTarget.style.setProperty("--my", `${ev.clientY - r.top}px`);
+}
+
+/**
+ * A listing's words as plain text. Search passages come as Markdown, so a
+ * group's cover photo arrives as ![photo](link) and a link as [words](link):
+ * pictures go, even one cut off where the passage ends, links keep their
+ * words, and so does a bracket left open; heading and bold marks go too.
+ * Nothing left but marks: none. A long one is cut first, so a huge saved
+ * row can't stall the page.
+ */
+export function listingText(text: unknown, max = 600): string | undefined {
+  if (typeof text !== "string") return undefined;
+  const plain = text
+    .slice(0, max * 4)
+    .replace(/!\[[^\]]*\](?:\([^)]*\)?)?|!\[[^\]]*$/g, " ")
+    .replace(/\[([^\]]*)\]\([^)\s]*\)?/g, "$1")
+    .replace(/\[(?=[^\]]*$)/g, "")
+    .replace(/<\/?[a-z][^>]*>/gi, " ")
+    .replace(/(^|\s)(?:#{1,6}|\*)(?=\s|$)/g, "$1")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/\\([\\`*_[\]()#+!>-])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+  return /[\p{L}\p{N}]/u.test(plain) ? plain.slice(0, max) : undefined;
 }
 
 /** An event as the coach is told about it (Get ready, follow-up notes): what the page shows, nothing about who's asking. */

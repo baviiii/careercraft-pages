@@ -18,7 +18,7 @@ import { coachMessage, useCoachBuild } from "@/lib/useCoachBuild";
 import { ONLINE } from "./cities";
 import { auToday, upcoming } from "./dates";
 import EventsShelf from "./EventsShelf";
-import { spotlight } from "./events";
+import { listingText, spotlight } from "./events";
 import GroupCard from "./GroupCard";
 import { bare, hostOf, nameOf, type Tone } from "./hosts";
 import { Logo } from "./marks";
@@ -27,7 +27,6 @@ import "@/components/career-dev/kit.css";
 import "./networking.css";
 
 const isWebLink = (url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url.trim());
-const words = (text: unknown) => (typeof text === "string" ? text.slice(0, 600) : undefined);
 
 /**
  * The page with only web links and events still to come. The coach only saves
@@ -37,12 +36,12 @@ const words = (text: unknown) => (typeof text === "string" ? text.slice(0, 600) 
 function tidy(n: Networking): Networking {
   const today = auToday();
   const events = (list: NetEvent[] | undefined) =>
-    (list ?? []).filter((e) => isWebLink(e?.url) && upcoming(e, today)).map((e) => ({ ...e, about: words(e.about) }));
+    (list ?? []).filter((e) => isWebLink(e?.url) && upcoming(e, today)).map((e) => ({ ...e, about: listingText(e.about) }));
   return {
     ...n,
     events: events(n.events),
     online: events(n.online),
-    groups: (n.groups ?? []).filter((g): g is NetGroup => isWebLink(g?.url)).map((g) => ({ ...g, about: words(g.about) })),
+    groups: (n.groups ?? []).filter((g): g is NetGroup => isWebLink(g?.url)).map((g) => ({ ...g, about: listingText(g.about) })),
     browse: (n.browse ?? []).filter((l) => isWebLink(l?.url)),
     tips: (n.tips ?? []).map((t) => ({ ...t, source: t.source && isWebLink(t.source.url) ? t.source : null })),
   };
