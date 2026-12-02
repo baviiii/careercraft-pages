@@ -1,63 +1,93 @@
-import { ArrowUpRight, Banknote, BookmarkPlus, Clock, Loader2, MapPin, RefreshCw, Search } from "lucide-react";
-import type { Dispatch, SetStateAction } from "react";
+import { ArrowRight, Loader2, MapPin, RefreshCw, Search } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import { avatarTone, initials } from "../lib/cardBits";
-import type { JobCatalogJob } from "../types";
+import { JobAdCard, type Fit } from "@/features/browse-jobs/components/JobAdCard";
+import "@/features/browse-jobs/browse-jobs.css";
 
-interface DiscoveryFilters {
-  query: string;
-  location: string;
-}
+import type { JobDiscovery } from "../hooks/useJobDiscovery";
+import type { JobApplication, JobCatalogJob } from "../types";
+
+/** How many ads show here; Browse Jobs has the rest. */
+const SHOWN = 6;
 
 interface WireDispatchProps {
+  discovery: JobDiscovery;
+  /** The search's jobs, best fit first. */
   jobs: JobCatalogJob[];
-  filters: DiscoveryFilters;
-  setFilters: Dispatch<SetStateAction<DiscoveryFilters>>;
-  isLoading: boolean;
-  isIngesting: boolean;
-  lastIngestSummary: string;
-  onSearch: () => void;
-  onRefresh: () => void;
-  onSave: (id: string) => void;
+  fits: Map<string, Fit>;
+  /** The board row a job is already saved as. */
+  findTracked: (job: JobCatalogJob) => JobApplication | undefined;
+  onOpenTracked: (app: JobApplication) => void;
 }
 
 /**
- * "Find more jobs": a search over the Adzuna feed, then the top six matches.
- * Saving one drops it in the Saved lane above. Adzuna's terms ask for a
- * "Jobs by Adzuna" credit wherever their listings appear; it sits under the
- * results.
+ * "Find more jobs": Browse Jobs' search and cards, its best few. Matches
+ * first; when they run out, similar ads under their own heading. Saving one
+ * drops it in the Saved lane above. Adzuna's terms ask for a "Jobs by
+ * Adzuna" credit wherever their listings appear; it sits under the results.
+ * Wrapped in .cc-browse, which scopes the cards' styles.
  */
-export const WireDispatch = ({
-  jobs,
-  filters,
-  setFilters,
-  isLoading,
-  isIngesting,
-  lastIngestSummary,
-  onSearch,
-  onRefresh,
-  onSave,
-}: WireDispatchProps) => {
-  const visible = jobs.slice(0, 6);
+export const WireDispatch = ({ discovery, jobs, fits, findTracked, onOpenTracked }: WireDispatchProps) => {
+  const { filters, setFilters, searched, correctedFrom, related, moreMatches, isLoading, isIngesting, lastIngestSummary } =
+    discovery;
+  const matches = jobs.filter((j) => !j.related);
+  const shownMatches = matches.slice(0, SHOWN);
+  const shownSimilar = jobs.filter((j) => j.related).slice(0, SHOWN - shownMatches.length);
+  const where = searched?.location ? `in ${searched.location}` : "across Australia";
+  const seeAll = `/au-jobs?${new URLSearchParams({ query: searched?.query ?? "", location: searched?.location ?? "" })}`;
+
+  const card = (job: JobCatalogJob, index: number) => {
+    const app = findTracked(job);
+    return (
+      <JobAdCard
+        key={job.id}
+        job={job}
+        index={index}
+        fit={fits.get(job.id) ?? null}
+        tracked={Boolean(app)}
+        saving={discovery.savingId === job.id}
+        onSave={(j) => void discovery.saveToTracker(j)}
+        onOpenTracker={() => app && onOpenTracked(app)}
+      />
+    );
+  };
 
   return (
-    <div className="space-y-5">
+    <div className="cc-browse space-y-5">
       <div className="rounded-2xl border border-[color:var(--cc-hair)] bg-white p-5 md:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <p className="cc-font-sans text-[15px] text-[color:var(--cc-ink-soft)]">
-            {filters.query || filters.location ? (
+            {isLoading ? (
+              "Searching…"
+            ) : searched && (searched.query || searched.location) ? (
               <>
-                Showing{" "}
-                <span className="font-semibold text-[color:var(--cc-ink)]">{filters.query || "all roles"}</span>
-                {filters.location ? ` in ${filters.location}` : ""}
+                {correctedFrom ? "Showing results for " : "Showing "}
+                <span className="font-semibold text-[color:var(--cc-ink)]">{searched.query || "all roles"}</span>
+                {searched.location ? ` in ${searched.location}` : ""}
+                {correctedFrom && (
+                  <>
+                    .{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFilters((f) => ({ ...f, query: correctedFrom }));
+                        void discovery.search({ query: correctedFrom, location: searched.location }, { exact: true });
+                      }}
+                      className="underline underline-offset-2 hover:text-[color:var(--cc-ink)]"
+                    >
+                      Search for “{correctedFrom}” instead
+                    </button>
+                  </>
+                )}
               </>
             ) : (
               "New jobs from across Australia."
             )}
           </p>
-          {jobs.length > 0 && (
+          {!isLoading && matches.length > 0 && (
             <span className="cc-tabular cc-font-sans text-xs text-[color:var(--cc-ash)]">
-              {jobs.length} job{jobs.length === 1 ? "" : "s"}
+              {matches.length}
+              {moreMatches ? "+" : ""} open role{matches.length === 1 && !moreMatches ? "" : "s"}
             </span>
           )}
         </div>
@@ -65,7 +95,7 @@ export const WireDispatch = ({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onSearch();
+            void discovery.search();
           }}
           className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_auto]"
         >
@@ -99,7 +129,7 @@ export const WireDispatch = ({
             </button>
             <button
               type="button"
-              onClick={onRefresh}
+              onClick={() => void discovery.refresh()}
               disabled={isIngesting}
               className="cc-action cc-action--ghost cc-action--sm h-[46px] flex-1 md:flex-none"
               title="Fetch the newest ads"
@@ -117,7 +147,23 @@ export const WireDispatch = ({
         )}
       </div>
 
-      {visible.length === 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="cc-jobad" style={{ animation: "none" }}>
+              <div className="flex gap-3">
+                <div className="cc-skel h-10 w-10 rounded-[11px]" />
+                <div className="flex-1 space-y-2">
+                  <div className="cc-skel h-4 w-3/4" />
+                  <div className="cc-skel h-3 w-1/3" />
+                </div>
+              </div>
+              <div className="cc-skel mt-4 h-3 w-full" />
+              <div className="cc-skel mt-2 h-3 w-5/6" />
+            </div>
+          ))}
+        </div>
+      ) : shownMatches.length === 0 && shownSimilar.length === 0 ? (
         <div className="rounded-2xl border border-[color:var(--cc-hair)] bg-white px-6 py-10 text-center">
           <div className="cc-font-display text-xl tracking-tight text-[color:var(--cc-ink)]">No jobs match that</div>
           <p className="mx-auto mt-2 max-w-sm cc-font-sans text-sm text-[color:var(--cc-ink-soft)]">
@@ -125,24 +171,58 @@ export const WireDispatch = ({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visible.map((j) => (
-            <JobAdCard key={j.id} job={j} onSave={() => onSave(j.id)} />
-          ))}
-        </div>
+        <>
+          {shownMatches.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{shownMatches.map(card)}</div>
+          ) : (
+            <p className="cc-font-sans text-[15px] text-[color:var(--cc-ink-soft)]">
+              Nothing matches “{searched?.query}” exactly {where}.
+            </p>
+          )}
+          {/* The matches ran out, so the list carries on with similar ads.
+              Apart, so nobody takes them for matches. */}
+          {shownSimilar.length > 0 && (
+            <section className="space-y-3">
+              <div>
+                <h3 className="cc-font-display text-lg tracking-tight text-[color:var(--cc-ink)]">
+                  {related ? `More ${related} jobs ${where}` : "Similar jobs"}
+                </h3>
+                {searched?.query && (
+                  <p className="mt-0.5 cc-font-sans text-[13.5px] text-[color:var(--cc-ash)]">
+                    Not an exact match for “{searched.query}”.
+                  </p>
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {shownSimilar.map((j, i) => card(j, shownMatches.length + i))}
+              </div>
+            </section>
+          )}
+        </>
       )}
 
-      <p className="cc-font-sans text-xs text-[color:var(--cc-ash)]">
-        Jobs by{" "}
-        <a
-          href="https://www.adzuna.com.au"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-2 hover:text-[color:var(--cc-ink)]"
-        >
-          Adzuna
-        </a>
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="cc-font-sans text-xs text-[color:var(--cc-ash)]">
+          Jobs by{" "}
+          <a
+            href="https://www.adzuna.com.au"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-[color:var(--cc-ink)]"
+          >
+            Adzuna
+          </a>
+        </p>
+        {searched && !isLoading && jobs.length > 0 && (
+          <Link
+            to={seeAll}
+            className="inline-flex items-center gap-1 cc-font-sans text-[13.5px] font-medium text-[color:var(--cc-ink)] hover:text-[color:var(--cc-rust)]"
+          >
+            See all in Browse Jobs
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
+      </div>
     </div>
   );
 };
@@ -175,111 +255,3 @@ const FilterField = ({
     </div>
   </label>
 );
-
-const JobAdCard = ({ job, onSave }: { job: JobCatalogJob; onSave: () => void }) => {
-  const postedAgo = job.posted_at ? humanise(job.posted_at) : null;
-  const salary =
-    job.salary_min && job.salary_max
-      ? `${formatMoney(job.salary_min, job.currency)} – ${formatMoney(job.salary_max, job.currency)}`
-      : job.salary_min
-        ? `from ${formatMoney(job.salary_min, job.currency)}`
-        : null;
-  const tone = avatarTone(job.company || job.title);
-
-  return (
-    <article className="flex flex-col rounded-2xl border border-[color:var(--cc-hair)] bg-white p-5 transition-shadow hover:shadow-[0_14px_30px_-22px_rgba(20,22,26,0.5)]">
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className="grid h-10 w-10 flex-none place-items-center rounded-[10px] cc-font-display text-sm font-bold"
-          style={{ background: tone.bg, color: tone.fg }}
-        >
-          {initials(job.company || job.title)}
-        </span>
-        <div className="min-w-0">
-          <h3 className="cc-font-display text-[16px] font-semibold leading-snug text-[color:var(--cc-ink)] line-clamp-2">
-            {job.title}
-          </h3>
-          <p className="mt-0.5 truncate cc-font-sans text-sm text-[color:var(--cc-ink-soft)]">{job.company}</p>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-1.5 cc-font-sans text-[12px]">
-        {job.location && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[color:var(--cc-cream-2)] px-2.5 py-1 text-[color:var(--cc-ink-soft)]">
-            <MapPin className="h-3 w-3 text-[color:var(--cc-ash)]" />
-            {job.location}
-          </span>
-        )}
-        {job.is_remote && (
-          <span className="rounded-full bg-[color:var(--cc-signal-soft)] px-2.5 py-1 font-medium text-[color:var(--cc-signal-deep)]">
-            Remote
-          </span>
-        )}
-        {salary && (
-          <span
-            className="inline-flex items-center gap-1 rounded-full bg-[color:var(--cc-rust-soft)] px-2.5 py-1 font-semibold text-[color:var(--cc-rust-deep)] cc-tabular"
-            title={job.salary_is_predicted ? "Adzuna's estimate; the ad didn't say" : undefined}
-          >
-            <Banknote className="h-3 w-3" />
-            {salary}
-            {job.salary_is_predicted ? " (est.)" : ""}
-          </span>
-        )}
-        {postedAgo && (
-          <span className="inline-flex items-center gap-1 px-1 text-[color:var(--cc-ash)] cc-tabular">
-            <Clock className="h-3 w-3" />
-            {postedAgo}
-          </span>
-        )}
-      </div>
-
-      {job.description_snippet && (
-        <p className="mt-3 cc-font-sans text-sm leading-relaxed text-[color:var(--cc-ink-soft)] line-clamp-3">
-          {job.description_snippet}
-        </p>
-      )}
-
-      <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-        <button type="button" onClick={onSave} className="cc-action cc-action--sm">
-          <BookmarkPlus className="h-4 w-4" />
-          Save to board
-        </button>
-        {job.canonical_url && (
-          <a
-            href={job.canonical_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 cc-font-sans text-[13px] font-medium text-[color:var(--cc-ink-soft)] transition-colors hover:text-[color:var(--cc-rust)]"
-          >
-            See the ad
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-        )}
-      </div>
-    </article>
-  );
-};
-
-function humanise(iso: string): string {
-  const t = new Date(iso).getTime();
-  if (Number.isNaN(t)) return "";
-  const diff = (Date.now() - t) / 1000;
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  if (diff < 2592000) return `${Math.floor(diff / 86400)}d ago`;
-  return new Intl.DateTimeFormat("en-AU", { month: "short", day: "numeric" }).format(new Date(iso));
-}
-
-function formatMoney(n: number, currency: string | null): string {
-  try {
-    return new Intl.NumberFormat("en-AU", {
-      style: "currency",
-      currency: currency || "AUD",
-      maximumFractionDigits: 0,
-    }).format(n);
-  } catch {
-    return `$${Math.round(n).toLocaleString("en-AU")}`;
-  }
-}

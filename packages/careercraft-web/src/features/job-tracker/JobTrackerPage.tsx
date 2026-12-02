@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { CraftAppLayout } from "@/components/craft/CraftAppLayout";
 import { CraftEmpty } from "@/components/craft/AppPrimitives";
+import type { Fit } from "@/features/browse-jobs/components/JobAdCard";
 import { letterLabel } from "@/features/cover-letter/lib/letterLabel";
 import { usePersonalization } from "@/hooks/usePersonalization";
 
@@ -20,8 +21,13 @@ import { useJobTracker } from "./hooks/useJobTracker";
 import { confettiFrom, firstCelebration } from "./lib/confetti";
 import { importToForm, takePendingImport, type JobImport } from "./lib/jobImport";
 import { STATUS_ORDER } from "./types";
-import type { ApplicationStatus, JobApplication } from "./types";
+import type { ApplicationStatus, JobApplication, JobCatalogJob } from "./types";
 import "./tracker.css";
+
+/* Browse Jobs' rule for "already saved": the link matches, or the title,
+   company and place all do (SA Health posts a dozen "Registered Nurse" ads). */
+const titleKey = (title: string, company: string, location: string | null | undefined) =>
+  `${title}|${company}|${location ?? ""}`.trim().toLowerCase();
 
 export default function JobTrackerPage() {
   const navigate = useNavigate();
@@ -109,33 +115,53 @@ export default function JobTrackerPage() {
     [pipelineApplications],
   );
 
-  // Rank the discovery feed by how well each role fits the profile (target
-  // role, location, salary, remote pref) so the strongest matches sit on top,
-  // instead of the raw date order the catalog returns.
+  // Each job's fit for the profile, scored exactly as Browse Jobs scores it.
+  const { isJobRecommended } = perso;
+  const discoveryFits = useMemo(() => {
+    const map = new Map<string, Fit>();
+    if (!perso.hasPersonalizationData) return map;
+    for (const j of discovery.jobs) {
+      const r = isJobRecommended({
+        title: j.title,
+        company: j.company,
+        salaryMin: j.salary_min ?? undefined,
+        salaryMax: j.salary_max ?? undefined,
+        salaryIsPredicted: j.salary_is_predicted,
+        location: j.location ?? undefined,
+        type: j.job_type ?? undefined,
+        category: j.category ?? undefined,
+        description: `${j.title}. ${j.description_snippet ?? ""}`,
+        isRemote: j.is_remote,
+        similarity: j.similarity,
+      });
+      map.set(j.id, { match: r.match, band: r.band, reasons: r.reasons });
+    }
+    return map;
+  }, [discovery.jobs, perso.hasPersonalizationData, isJobRecommended]);
+
+  // Best fit first, then newest; the board's own order without a profile.
   const rankedDiscoveryJobs = useMemo(() => {
     if (!perso.hasPersonalizationData) return discovery.jobs;
-    return [...discovery.jobs]
-      .map((job) => ({
-        job,
-        score: perso.isJobRecommended({
-          title: job.title,
-          company: job.company,
-          location: job.location ?? undefined,
-          salaryMin: job.salary_min ?? undefined,
-          salaryMax: job.salary_max ?? undefined,
-          salaryIsPredicted: job.salary_is_predicted,
-          category: job.category ?? undefined,
-          /* Was passing no text at all, so the skills signal could not fire
-             here even in principle. The snippet is short, but a job title plus
-             two sentences still names the skills that matter. */
-          description: job.description_snippet ?? undefined,
-          isRemote: job.is_remote,
-          similarity: job.similarity,
-        }).score,
-      }))
-      .sort((a, b) => b.score - a.score)
-      .map((entry) => entry.job);
-  }, [discovery.jobs, perso.hasPersonalizationData, perso.isJobRecommended]);
+    const posted = (j: JobCatalogJob) => (j.posted_at ? new Date(j.posted_at).getTime() : 0);
+    return [...discovery.jobs].sort(
+      (a, b) =>
+        (discoveryFits.get(b.id)?.match ?? 0) - (discoveryFits.get(a.id)?.match ?? 0) || posted(b) - posted(a),
+    );
+  }, [discovery.jobs, discoveryFits, perso.hasPersonalizationData]);
+
+  // The board row a discovered job is already saved as, if any. Saving
+  // doesn't dedupe server-side, so this is what stops a second copy.
+  const findTracked = useMemo(() => {
+    const byUrl = new Map<string, JobApplication>();
+    const byTitle = new Map<string, JobApplication>();
+    for (const a of applications) {
+      if (a.job_url) byUrl.set(a.job_url, a);
+      byTitle.set(titleKey(a.job_title, a.company, a.location), a);
+    }
+    return (j: JobCatalogJob) =>
+      (j.canonical_url ? byUrl.get(j.canonical_url) : undefined) ??
+      byTitle.get(titleKey(j.title, j.company, j.location));
+  }, [applications]);
 
   useEffect(() => {
     if (!viewTarget) return;
@@ -308,15 +334,11 @@ export default function JobTrackerPage() {
             Find more jobs
           </h2>
           <WireDispatch
+            discovery={discovery}
             jobs={rankedDiscoveryJobs}
-            filters={discovery.filters}
-            setFilters={discovery.setFilters}
-            isLoading={discovery.isLoading}
-            isIngesting={discovery.isIngesting}
-            lastIngestSummary={discovery.lastIngestSummary}
-            onSearch={discovery.listJobs}
-            onRefresh={discovery.ingest}
-            onSave={discovery.saveToTracker}
+            fits={discoveryFits}
+            findTracked={findTracked}
+            onOpenTracked={(app) => openJob(app)}
           />
         </section>
       </div>

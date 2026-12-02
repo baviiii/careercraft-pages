@@ -7,6 +7,9 @@ import { useToast } from "@/hooks/use-toast";
 
 import type { JobCatalogJob } from "../types";
 
+/** Browse Jobs' page size: the same search, so the same best fits on top. */
+const PAGE_SIZE = 50;
+
 interface DiscoveryFilters {
   query: string;
   location: string;
@@ -14,33 +17,26 @@ interface DiscoveryFilters {
 
 /** Personalized defaults, seeded into the feed once the profile has loaded. */
 interface DiscoveryPersonalization {
+  /** The profile's own role. */
   query?: string;
   location?: string;
   /**
-   * Alternate phrasings of the same role, from the profile. The board matches
+   * Other names for the profile's role, from onboarding. The board matches
    * on keywords, so one title finds one wording — "ICU Nurse" misses "Critical
    * Care Registered Nurse". Searched together and merged.
    */
   terms?: string[];
-  /**
-   * The profile as a short sentence, for ranking by meaning. `terms` above is
-   * the blunt fix for keyword matching — enumerate every phrasing you can think
-   * of — and this is the one that does not need them enumerated in advance.
-   */
+  /** The profile as a short sentence, for ranking by meaning. */
   profileText?: string;
   /** False while the profile is still loading — hold off the first fetch. */
   ready?: boolean;
 }
 
 /**
- * The discovery feed: roles from the market, searched live.
- *
- * This used to read a jobs_catalog table that ingest filled in bulk. The cache
- * only pays off with traffic — one person's search warming the next person's —
- * and with none it just accumulated stale rows, which `list` then served with
- * no freshness filter. Searching the board directly means every result is
- * current by construction, and the three-rung "catalog, then broader catalog,
- * then give up and ingest" ladder collapses into a single call.
+ * The discovery feed: the search Browse Jobs runs (job-search with `widen`),
+ * live from the board. Matches first; when they run out, similar ads marked
+ * `related`; a search that finds nothing because of a typo runs its
+ * correction instead (`correctedFrom`).
  */
 export function useJobDiscovery(
   onSavedToTracker?: () => Promise<void> | void,
@@ -50,87 +46,103 @@ export function useJobDiscovery(
   const { toast } = useToast();
   const [jobs, setJobs] = useState<JobCatalogJob[]>([]);
   const [filters, setFilters] = useState<DiscoveryFilters>({ query: "", location: "" });
+  /** What the results on screen were searched for. */
+  const [searched, setSearched] = useState<DiscoveryFilters | null>(null);
+  /** What was typed, when the search ran a correction of it instead. */
+  const [correctedFrom, setCorrectedFrom] = useState<string | null>(null);
+  /** The board category the similar ads are from ("IT"). */
+  const [related, setRelated] = useState<string | null>(null);
+  /** The board has more matches than this page. */
+  const [moreMatches, setMoreMatches] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isIngesting, setIsIngesting] = useState(false);
   const [lastIngestSummary, setLastIngestSummary] = useState<string>("");
+  const [savingId, setSavingId] = useState<string | null>(null);
 
-  /** Results are held here so saveToTracker can resolve a job from its id. */
-  const jobsRef = useRef<JobCatalogJob[]>([]);
+  // Only the latest search may land; an earlier, slower one must not replace it.
+  const latest = useRef(0);
 
+  /** The jobs found, or null when the search failed or a newer one replaced it. */
   const search = useCallback(
     async (
       override?: Partial<DiscoveryFilters>,
-      opts?: { terms?: string[] },
-    ): Promise<JobCatalogJob[]> => {
-      const query = (override?.query ?? filters.query) || undefined;
-      const location = (override?.location ?? filters.location) || undefined;
+      opts?: { exact?: boolean },
+    ): Promise<JobCatalogJob[] | null> => {
+      const query = (override?.query ?? filters.query).trim();
+      const location = (override?.location ?? filters.location).trim();
+      // job-search searches the terms instead of the query when both are sent,
+      // so the profile's phrasings go only with its own role, and only while
+      // they still name it (changing the role keeps the old ones). As on Browse Jobs.
+      const role = personalized?.query?.trim().toLowerCase() ?? "";
+      const own = (personalized?.terms ?? []).filter(Boolean).slice(0, 5);
+      const terms =
+        role && query.toLowerCase() === role && own.some((t) => t.toLowerCase() === role)
+          ? own
+          : undefined;
+
+      const run = ++latest.current;
       setIsLoading(true);
+      setLastIngestSummary("");
       try {
         const { data, error } = await supabase.functions.invoke("job-search", {
           body: {
             action: "search",
-            query,
-            location,
-            terms: opts?.terms ?? personalized?.terms,
-            limit: 40,
+            query: query || undefined,
+            location: location || undefined,
+            terms,
+            limit: PAGE_SIZE,
+            widen: true,
+            exact: opts?.exact || undefined,
             profileText: personalized?.profileText,
           },
         });
+        if (run !== latest.current) return null;
         if (error) throw error;
+
         const results = (data?.jobs || []) as JobCatalogJob[];
+        const shown =
+          typeof data?.correctedFrom === "string" && typeof data?.query === "string" ? data.query : query;
         setJobs(results);
-        jobsRef.current = results;
+        setSearched({ query: shown, location });
+        setCorrectedFrom(shown !== query ? query : null);
+        // Only if the box still holds what was searched: not over new typing.
+        if (shown !== query) setFilters((f) => (f.query.trim() === query ? { ...f, query: shown } : f));
+        setRelated(typeof data?.related?.name === "string" ? data.related.name : null);
+        setMoreMatches(typeof data?.next?.page === "number");
         return results;
       } catch (e) {
+        if (run !== latest.current) return null;
         toast({
           title: "Search unavailable",
           description: e instanceof Error ? e.message : "Could not reach the job board.",
           variant: "destructive",
         });
-        return [];
+        return null;
       } finally {
-        setIsLoading(false);
+        if (run === latest.current) setIsLoading(false);
       }
     },
-    [filters.location, filters.query, personalized?.profileText, personalized?.terms, toast],
+    [filters.location, filters.query, personalized?.query, personalized?.profileText, personalized?.terms, toast],
   );
 
   /** The explicit refresh button — the same search, but it announces itself. */
-  const refresh = useCallback(
-    async (
-      override?: Partial<DiscoveryFilters>,
-      opts?: { silent?: boolean },
-    ): Promise<JobCatalogJob[]> => {
-      setIsIngesting(true);
-      try {
-        const results = await search(override);
-        const summary = `${results.length} job${results.length === 1 ? "" : "s"} found`;
-        setLastIngestSummary(summary);
-        if (!opts?.silent) {
-          toast({ title: "Refreshed", description: summary });
-        }
-        return results;
-      } finally {
-        setIsIngesting(false);
-      }
-    },
-    [search, toast],
-  );
+  const refresh = useCallback(async () => {
+    setIsIngesting(true);
+    try {
+      const results = await search();
+      if (!results) return;
+      const n = results.filter((j) => !j.related).length;
+      const summary = `${n} job${n === 1 ? "" : "s"} found`;
+      setLastIngestSummary(summary);
+      toast({ title: "Refreshed", description: summary });
+    } finally {
+      setIsIngesting(false);
+    }
+  }, [search, toast]);
 
   const saveToTracker = useCallback(
-    async (jobId: string) => {
-      // Resolved from the results in hand rather than sent as an id: with no
-      // catalog there is nothing server-side to look the id up in.
-      const job = jobsRef.current.find((j) => j.id === jobId);
-      if (!job) {
-        toast({
-          title: "Save failed",
-          description: "That role is no longer in the current results.",
-          variant: "destructive",
-        });
-        return;
-      }
-
+    async (job: JobCatalogJob) => {
+      setSavingId(job.id);
       try {
         const { data, error } = await supabase.functions.invoke<{ applicationId?: string }>(
           "job-search",
@@ -161,6 +173,8 @@ export function useJobDiscovery(
           description: e instanceof Error ? e.message : "Could not save job to tracker.",
           variant: "destructive",
         });
+      } finally {
+        setSavingId(null);
       }
     },
     [navigate, onSavedToTracker, toast],
@@ -191,14 +205,16 @@ export function useJobDiscovery(
       // Adzuna resolves small suburbs poorly — it answers 200 with zero results
       // rather than erroring, so a location miss looks like a healthy empty
       // feed. Widen to the whole country before concluding there is no work.
-      if (results.length === 0 && q && loc) {
+      if (results && q && loc && !results.some((j) => !j.related)) {
         setFilters({ query: q, location: "" });
         const widened = await search({ query: q, location: "" });
-        setLastIngestSummary(
-          widened.length > 0
-            ? `No ${q} jobs near ${loc}, so these are from across Australia`
-            : `No ${q} jobs listed right now`,
-        );
+        if (!widened) return;
+        // Similar ads alone already say "Nothing matches … exactly".
+        if (widened.some((j) => !j.related)) {
+          setLastIngestSummary(`No ${q} jobs near ${loc}, so these are from across Australia`);
+        } else if (widened.length === 0) {
+          setLastIngestSummary(`No ${q} jobs listed right now`);
+        }
       }
     })();
   }, [personalized?.ready, personalized?.query, personalized?.location, search]);
@@ -207,13 +223,18 @@ export function useJobDiscovery(
     jobs,
     filters,
     setFilters,
+    searched,
+    correctedFrom,
+    related,
+    moreMatches,
     isLoading,
     isIngesting,
     lastIngestSummary,
-    // Names kept so JobTrackerPage needs no change: `ingest` is now the
-    // refresh button, and `listJobs` is a plain search.
-    ingest: refresh,
-    listJobs: search,
+    savingId,
+    search,
+    refresh,
     saveToTracker,
   };
 }
+
+export type JobDiscovery = ReturnType<typeof useJobDiscovery>;
