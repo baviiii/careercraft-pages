@@ -38,21 +38,21 @@
   color: var(--cc-wheat-deep);
 }
 .cc-net .nt-chip:focus-visible { outline: 2px solid var(--cc-ink); outline-offset: 2px; }
-.cc-net .nt-select { position: relative; display: inline-flex; }
-.cc-net .nt-select::after {
-  content: "";
+.cc-net .nt-find { position: relative; display: inline-flex; align-items: center; }
+.cc-net .nt-find > svg {
   position: absolute;
-  top: 50%;
-  right: 14px;
-  width: 7px;
-  height: 7px;
-  margin-top: -5px;
-  border-right: 1.6px solid var(--st-soft);
-  border-bottom: 1.6px solid var(--st-soft);
-  transform: rotate(45deg);
+  left: 13px;
+  width: 14px;
+  height: 14px;
+  color: var(--st-soft);
   pointer-events: none;
 }
-.cc-net .nt-chip--select { padding-right: 34px; appearance: none; -webkit-appearance: none; }
+.cc-net .nt-chip--input { width: 11.5rem; padding-left: 33px; cursor: text; }
+.cc-net .nt-chip--input:hover { transform: none; }
+.cc-net .nt-chip--input::placeholder { color: var(--st-soft); opacity: 1; }
+.cc-net .nt-chip--input::-webkit-calendar-picker-indicator { display: none !important; }
+/* iPhones zoom the page into a text box set under 16px. */
+@media (max-width: 640px) { .cc-net .nt-chip--input { font-size: 16px; } }
 
 /* ── Logos: a site's icon on a tile, or initials ──────────────── */
 .cc-net .nt-logo {

@@ -7,9 +7,9 @@
  * The coach builds it and saves it (interview-coach-mcp build_networking):
  * web searches it can only pick from, each event's date and place read from
  * the search result's own text, and a line on why each pick suits this
- * learner (their level, their Guidance gaps). It opens on the city it was
- * last built for, else the first Australian city in their profile; picking
- * another city builds for that one.
+ * learner (their level, their Guidance gaps). It opens on the first
+ * Australian city in their profile, else the city it was last built for;
+ * picking another city builds for that one.
  *
  * Laid out like Learning's Resources: numbered sections that fold shut, built
  * the same way (lib/useCoachBuild, kit.css). Events are tickets beside a
@@ -50,9 +50,14 @@ function NetworkingView() {
   const [picked, setPicked] = useState<string | null>(null);
 
   const savedCity = saved.data?.payload?.networking?.city ?? null;
-  const city = picked ?? savedCity ?? homes.data?.[0] ?? null;
+  const home = homes.data?.[0] ?? null;
+  /* Where they live wins over the newest saved page: that can be a city they
+     looked at once, and opening there every time reads as the page ignoring them. */
+  const city = picked ?? home ?? savedCity;
   const settling = loading || homes.isLoading || (Boolean(field) && saved.isLoading);
-  const choices = [...new Set([...(homes.data ?? []), savedCity, picked].filter((c): c is string => Boolean(c) && c !== ONLINE))];
+  const choices = [
+    ...new Set([...(homes.data ?? []), picked, home ? null : savedCity].filter((c): c is string => Boolean(c) && c !== ONLINE)),
+  ];
 
   return (
     <CraftAppLayout topBarLeft={<div className="cc-label-sm text-[color:var(--cc-ash)]">Networking</div>}>
