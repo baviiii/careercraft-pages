@@ -110,12 +110,12 @@ export function useResumeImport({
     async (file: File) => {
       const isTextFile = file.type === "text/plain" || file.name.endsWith(".txt");
 
-      /* PDFs, Word files and images can only be read by the model, and
-         parse-resume requires a verified session — there is no local parser
-         to fall back to. Gate before any work happens rather than validating,
-         uploading and then surfacing a 401 as "Processing failed".
-         Text files have a local path, so they carry on below. */
-      if (isGuest && !isTextFile) {
+      /* Photos are read from page images, and parse-resume only takes those
+         with a verified session, so a guest's photo goes to signup before
+         any work happens. PDFs and Word files carry on: their text is lifted
+         out here and parse-resume reads text for guests, behind its rate
+         limits. A PDF with no text in it (a scan) lands in the catch below. */
+      if (isGuest && file.type.startsWith("image/")) {
         requireAccount("ai-read-file");
         return;
       }
@@ -169,7 +169,9 @@ export function useResumeImport({
         }
 
         const { extractResumeFromFile } = await import("@/lib/resumeParser");
-        const aiParsed = await extractResumeFromFile(file, (p) => setUploadProgress(p));
+        const aiParsed = await extractResumeFromFile(file, (p) => setUploadProgress(p), {
+          textOnly: isGuest,
+        });
         const data = aiDataToResumeData(aiParsed);
         toast({
           title: "Read your résumé",
@@ -179,6 +181,10 @@ export function useResumeImport({
         setResumeData(data);
         setCurrentStep(1);
       } catch (error) {
+        if (isGuest && error instanceof Error && error.name === "NeedsVisionError") {
+          requireAccount("ai-read-file");
+          return;
+        }
         console.error("File processing error:", error);
         toast({
           title: "Couldn't read that file",

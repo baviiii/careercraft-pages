@@ -57,9 +57,12 @@ const passwordSchema = z
 const signupSchema = z.object({
   fullName: z
     .string()
+    .trim()
     .min(2, "Name must be at least 2 characters")
     .max(100, "Name is too long")
-    .regex(/^[a-zA-Z\s\-']+$/, "Name contains invalid characters"),
+    // Letters in any language (Zoë, Nguyễn, Siobhán), and the spaces,
+    // hyphens, apostrophes and full stops that names use.
+    .regex(/^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u, "Name contains invalid characters"),
   email: emailSchema,
   password: passwordSchema,
 });
@@ -82,7 +85,7 @@ const GATE_NOTICE: Record<string, { title: string; body: string }> = {
   },
   "ai-read-file": {
     title: "Create your account to read that file",
-    body: "AI reading works on PDFs, Word files and photos. Your draft is saved; you'll just need to pick the file again once you're in.",
+    body: "Photos and scanned pages are read once you're in. Your draft is saved; you'll just need to pick the file again.",
   },
   "ai-smart-import": {
     title: "Smart import needs an account",
@@ -147,7 +150,31 @@ const FieldError = ({ msg }: { msg?: string }) =>
 const Auth = () => {
   const navigate = useNavigate();
   usePageMeta({ title: "Sign in · Faircopy", noindex: true });
-  const [mode, setMode] = useState<Mode>("signin");
+
+  /* Why this visitor is here, if they were sent by a gate in the builder.
+     Read once on mount and NOT consumed — the redirect resolver is the only
+     consumer, and eating the record here would break the return trip.
+
+     This is page text rather than a toast on purpose: it has to stay legible
+     for as long as it takes to fill in a signup form, and two of the three
+     signup flows reload the page, which wipes toast state entirely. */
+  const [gateNotice] = useState(() => {
+    const pending = peekGuestReturn();
+    if (!pending?.intent) return null;
+    return GATE_NOTICE[pending.intent] ?? null;
+  });
+
+  /* Someone sent here by a builder gate, or by a "Get started" link
+     (?mode=signup), is almost always new: open on the signup form. */
+  const [mode, setMode] = useState<Mode>(() =>
+    gateNotice || new URLSearchParams(window.location.search).get("mode") === "signup"
+      ? "signup"
+      : "signin",
+  );
+  /* Set once a signup is waiting on its confirmation email: the form gives
+     way to a "check your inbox" panel that stays until they act on it. */
+  const [inboxEmail, setInboxEmail] = useState<string | null>(null);
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
 
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -164,19 +191,6 @@ const Auth = () => {
   const [isRateLimited, setIsRateLimited] = useState(false);
   const [rateLimitMessage, setRateLimitMessage] = useState("");
   const [, setSession] = useState<Session | null>(null);
-
-  /* Why this visitor is here, if they were sent by a gate in the builder.
-     Read once on mount and NOT consumed — the redirect resolver is the only
-     consumer, and eating the record here would break the return trip.
-
-     This is page text rather than a toast on purpose: it has to stay legible
-     for as long as it takes to fill in a signup form, and two of the three
-     signup flows reload the page, which wipes toast state entirely. */
-  const [gateNotice] = useState(() => {
-    const pending = peekGuestReturn();
-    if (!pending?.intent) return null;
-    return GATE_NOTICE[pending.intent] ?? null;
-  });
 
   /* Password strength */
   useEffect(() => {
@@ -235,8 +249,8 @@ const Auth = () => {
      back to "/", so anything that only runs here never ran for them. The
      success message moved too: it is written as a note and shown wherever the
      visitor actually lands, since a toast does not survive a page reload. */
-  const redirectAfterAuth = async (userId: string) => {
-    const destination = await resolvePostAuthDestination(userId);
+  const redirectAfterAuth = async (session: Session) => {
+    const destination = await resolvePostAuthDestination(session.user.id, session.user.email);
     navigate(destination, { replace: true });
   };
 
@@ -295,7 +309,7 @@ const Auth = () => {
             new Date().getTime() - new Date(currentSession.user.created_at).getTime() < 60000;
           trackAuthEvent(isNewUser ? "signup_success" : "login_success", currentSession.user.email, currentSession.user.id);
         }
-        void redirectAfterAuth(currentSession.user.id);
+        void redirectAfterAuth(currentSession);
       }, 0);
       pending.add(timer);
     };
@@ -316,7 +330,7 @@ const Auth = () => {
           pending.delete(timer);
           if (cancelled) return;
           trackAuthEvent(isNewUser ? "signup_success" : "login_success", currentSession.user.email, currentSession.user.id);
-          void redirectAfterAuth(currentSession.user.id);
+          void redirectAfterAuth(currentSession);
         }, 0);
         pending.add(timer);
       }
@@ -404,7 +418,9 @@ const Auth = () => {
 
     setIsLoading(true);
     const sanitizedEmail = sanitizeEmail(email);
-    const sanitizedName = sanitize(fullName);
+    // Not SQL-escaped: Supabase never builds SQL from it, and escaping saved
+    // "O'Brien" as "O''Brien".
+    const sanitizedName = sanitize(result.data.fullName, { sqlSafe: false });
     try {
       const { data, error } = await supabase.auth.signUp({
         email: sanitizedEmail,
@@ -430,9 +446,8 @@ const Auth = () => {
       if (data.session) {
         toast.success("Account created", { description: "Taking you to your work…" });
       } else {
-        toast.success("Account created!", {
-          description: "Check your email to verify your account.",
-        });
+        setResendState("idle");
+        setInboxEmail(sanitizedEmail);
       }
 
       setEmail("");
@@ -521,6 +536,42 @@ const Auth = () => {
     }
   };
 
+  /* The confirmation email again. Supabase checks the captcha on this too,
+     and limits how often it sends; the minute's wait here keeps the button
+     from asking faster than that. */
+  const handleResend = async () => {
+    if (!inboxEmail || resendState !== "idle") return;
+    if (!checkAuthRateLimit()) return;
+    if (!requireCaptcha()) return;
+    setResendState("sending");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: inboxEmail,
+        options: {
+          emailRedirectTo: getAppRedirectUrl("/"),
+          ...(captchaToken && { captchaToken }),
+        },
+      });
+      if (error) throw error;
+      setResendState("sent");
+      window.setTimeout(() => setResendState("idle"), 60_000);
+    } catch (err) {
+      setResendState("idle");
+      toast.error(
+        err instanceof Error && err.message ? err.message : "Couldn't send it again. Try again in a minute.",
+      );
+    } finally {
+      resetCaptcha();
+    }
+  };
+
+  const leaveInbox = (next: Mode) => {
+    setInboxEmail(null);
+    setMode(next);
+    setErrors({});
+  };
+
   const switchMode = (next: Mode) => {
     setMode(next);
     setErrors({});
@@ -552,6 +603,10 @@ const Auth = () => {
       isRateLimited={isRateLimited}
       rateLimitMessage={rateLimitMessage}
       gateNotice={gateNotice}
+      inboxEmail={inboxEmail}
+      resendState={resendState}
+      onResend={handleResend}
+      onLeaveInbox={leaveInbox}
       captcha={<CaptchaField ref={captchaRef} onToken={setCaptchaToken} action="auth" />}
       captchaPending={captchaPending}
       onSignIn={handleSignIn}

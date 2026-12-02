@@ -46,6 +46,12 @@ interface AuthExperienceProps {
   rateLimitMessage: string;
   /** Why a builder guest was sent here. Null for an ordinary visit. */
   gateNotice: { title: string; body: string } | null;
+  /** Set while a new account waits on its confirmation email. */
+  inboxEmail: string | null;
+  resendState: "idle" | "sending" | "sent";
+  onResend: () => void;
+  /** Back from the inbox panel to one of the forms. */
+  onLeaveInbox: (mode: AuthMode) => void;
   /** Turnstile widget, rendered above the submit button of whichever form is
       showing. Null when captcha is not configured. */
   captcha?: React.ReactNode;
@@ -196,6 +202,10 @@ export const AuthExperience = ({
   isRateLimited,
   rateLimitMessage,
   gateNotice,
+  inboxEmail,
+  resendState,
+  onResend,
+  onLeaveInbox,
   captcha = null,
   captchaPending = false,
   onSignIn,
@@ -214,6 +224,7 @@ export const AuthExperience = ({
     if (isMicrosoftLoading) return { eyebrow: "Microsoft hand-off", title: "Opening the next door.", line: "Connecting securely with Microsoft.", accent: "provider" };
     if (isLoading && mode === "signup") return { eyebrow: "Creating your file", title: "A new chapter starts here.", line: "Setting up your calm career workspace.", accent: "success" };
     if (isLoading) return { eyebrow: "Welcome back", title: "Your work is waiting.", line: "Unlocking your résumés, practice and market signals.", accent: "success" };
+    if (inboxEmail) return { eyebrow: "Nearly there", title: "One link away.", line: "Open the email we sent and you're in.", accent: "email" };
     if (showForgotPassword) return { eyebrow: "Recovery", title: "Find your way back.", line: focusedField === "email" ? "Use the address connected to your Faircopy file." : "A secure link. One hour. No fuss.", accent: "reset" };
     if (focusedField === "name") return { eyebrow: "First entry", title: "Put your name on the work.", line: "This is how your résumé, coach and recommendations will know you.", accent: "name" };
     if (focusedField === "email") return { eyebrow: mode === "signin" ? "Identity" : "Your address", title: "One place for every next move.", line: "We only use this to secure your workspace and important account notices.", accent: "email" };
@@ -223,6 +234,7 @@ export const AuthExperience = ({
     return { eyebrow: "Return to your work", title: "Welcome back.", line: "Your career workspace remembers where you left off.", accent: "signin" };
   }, [
     focusedField,
+    inboxEmail,
     isGoogleLoading,
     isLoading,
     isMicrosoftLoading,
@@ -280,13 +292,74 @@ export const AuthExperience = ({
 
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={showForgotPassword ? "reset" : mode}
+                  key={inboxEmail ? "inbox" : showForgotPassword ? "reset" : mode}
                   initial={{ opacity: 0, x: -18 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 18 }}
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  {showForgotPassword ? (
+                  {inboxEmail ? (
+                    <>
+                      <div className="cc-label text-[color:var(--cc-rust)]">§ 02 · Nearly there</div>
+                      <h1 className="mt-3 cc-font-display text-4xl leading-[0.92] tracking-[-0.04em] md:text-5xl">
+                        Check your<br /><span className="cc-italic-wonk">inbox.</span>
+                      </h1>
+                      <p className="mt-5 text-base leading-relaxed text-[color:var(--cc-ink-soft)]">
+                        We've sent a link to{" "}
+                        <strong className="break-all font-semibold text-[color:var(--cc-ink)]">{inboxEmail}</strong>.
+                        Open it to finish making your account.
+                      </p>
+                      {gateNotice && (
+                        <p className="mt-3 text-[15px] leading-relaxed text-[color:var(--cc-ink-soft)]">
+                          Open it on this device, in this browser, and your résumé comes straight into your account.
+                        </p>
+                      )}
+                      {/* Supabase sends nothing when the email already has an account, and on
+                          purpose says so to no one: saying it here would let anyone check who
+                          uses Faircopy. So the line covers both cases. */}
+                      <p className="mt-3 text-sm leading-relaxed text-[color:var(--cc-ash)]">
+                        Not there after a minute? Check your spam or promotions folder. It comes from Faircopy.
+                        If this email already has an account, no new link is sent, so{" "}
+                        <button type="button" onClick={() => onLeaveInbox("signin")} className="cc-link">
+                          sign in instead
+                        </button>
+                        .
+                      </p>
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          onResend();
+                        }}
+                        className="mt-8 space-y-4"
+                      >
+                        {captcha}
+                        <SubmitPill
+                          loading={resendState === "sending"}
+                          disabled={resendState === "sent" || isRateLimited || captchaPending}
+                          loadingText="Sending it again…"
+                        >
+                          {resendState === "sent" ? "Sent. Check again in a minute" : "Send the email again"}
+                        </SubmitPill>
+                      </form>
+                      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 cc-label-sm text-[color:var(--cc-ash)]">
+                        <button type="button" onClick={() => onLeaveInbox("signup")} className="transition-colors hover:text-[color:var(--cc-ink)]">
+                          Use a different email
+                        </button>
+                        <button type="button" onClick={() => onLeaveInbox("signin")} className="transition-colors hover:text-[color:var(--cc-ink)]">
+                          Already have an account? Sign in
+                        </button>
+                      </div>
+                      <div className="my-6 flex items-center gap-4">
+                        <span className="h-px flex-1 bg-[color:var(--cc-hair-strong)]" />
+                        <span className="cc-label-sm text-[color:var(--cc-ash)]">or skip the email</span>
+                        <span className="h-px flex-1 bg-[color:var(--cc-hair-strong)]" />
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <ProviderButton loading={isGoogleLoading} disabled={busy || isRateLimited} onClick={onGoogleAuth} icon={<GoogleMark />}>Google</ProviderButton>
+                        <ProviderButton loading={isMicrosoftLoading} disabled={busy || isRateLimited} onClick={onMicrosoftAuth} icon={<MicrosoftMark />}>Microsoft</ProviderButton>
+                      </div>
+                    </>
+                  ) : showForgotPassword ? (
                     <>
                       <button
                         type="button"

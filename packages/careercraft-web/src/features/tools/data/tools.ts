@@ -101,7 +101,7 @@ export const TOOLS: Tool[] = [
     steps: [
       {
         title: "Bring what you have",
-        body: "Paste your résumé's text and Faircopy sorts it into sections: contact details, summary, experience, education, skills and referees. With a free account you can upload a PDF, a Word file or even a photo of a printed page instead.",
+        body: "Upload your PDF or Word file, or paste the text, and Faircopy sorts it into sections: contact details, summary, experience, education, skills and referees. With a free account it can read a photo of a printed page too.",
       },
       {
         title: "Edit with the page beside you",
@@ -134,13 +134,13 @@ export const TOOLS: Tool[] = [
     limits: [
       "It won't invent experience. Rewrites work from what you wrote, so read every one before you keep it",
       "Downloading needs a free account. Until then your draft is saved in this browser only",
-      "Uploading a PDF, Word file or photo needs a free account too. Pasting text works without one",
+      "PDFs and Word files work without an account. Reading a photo or a scanned page needs a free one",
       "A few designs don't have a PDF version yet. If you pick one, you're told before you download",
     ],
     faqs: [
       {
         q: "Is it really free?",
-        a: "Building, editing, choosing a template and downloading a PDF are free. A free account is needed to download, upload files and use the AI rewriting.",
+        a: "Building, editing, choosing a template and downloading a PDF are free. A free account is needed to download, read a photo or scanned page, and use the AI rewriting.",
       },
       {
         q: "What happens to my draft if I don't sign up?",

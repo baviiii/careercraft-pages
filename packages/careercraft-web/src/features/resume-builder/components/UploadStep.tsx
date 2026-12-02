@@ -127,12 +127,13 @@ export const UploadStep = ({
             )}
           </div>
 
-          {/* Every import path is read by the model. Guests still see the file
-              gate, because only the text path takes anonymous calls — page
-              images are too expensive to leave unauthenticated. */}
+          {/* Every import path is read by the model. Only the text path takes
+              anonymous calls, so guests can bring PDFs and Word files (their
+              text is read here) but not photos or scans, which are read from
+              page images — too expensive to leave unauthenticated. */}
           <p className="mt-3 rounded-xl bg-[color:var(--cc-cream-2)] px-4 py-3 text-[13.5px] leading-snug text-[color:var(--cc-ink-soft)]">
             {isGuest
-              ? "Reading a PDF, Word file or photo needs a free account. Pasting your résumé's text works right now without one."
+              ? "PDFs and Word files work without an account. Photos and scanned pages need a free one."
               : "We read what you bring in and sort it into the right fields. Have a quick look over them before you save."}
           </p>
         </div>

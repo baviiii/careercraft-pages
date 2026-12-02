@@ -157,7 +157,7 @@ export default function AboutUs() {
             align="center"
           />
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button onClick={() => navigate("/auth")} className="cc-btn cc-btn-primary w-full sm:w-auto">
+            <button onClick={() => navigate("/auth?mode=signup")} className="cc-btn cc-btn-primary w-full sm:w-auto">
               Get started free <ArrowUpRight className="w-4 h-4 cc-arrow-up" />
             </button>
             <button onClick={() => navigate("/contact")} className="cc-btn cc-btn-ghost w-full sm:w-auto">

@@ -24,6 +24,8 @@
 
 import { claimGuestDraft } from "@/features/resume-builder/lib/claimGuestDraft";
 import {
+  draftBelongsTo,
+  loadGuestDraft,
   setHandoffNote,
   takeGuestReturnTo,
 } from "@/features/resume-builder/lib/guestDraft";
@@ -83,7 +85,10 @@ let resolved: { userId: string; destination: string; at: number } | null = null;
  * Never throws: a failure anywhere still yields a destination, because
  * leaving someone on a spinner is worse than landing them on the dashboard.
  */
-export function resolvePostAuthDestination(userId: string): Promise<string> {
+export function resolvePostAuthDestination(
+  userId: string,
+  email?: string | null,
+): Promise<string> {
   if (
     resolved &&
     resolved.userId === userId &&
@@ -93,7 +98,7 @@ export function resolvePostAuthDestination(userId: string): Promise<string> {
   }
 
   if (!inFlight) {
-    inFlight = runResolve(userId)
+    inFlight = runResolve(userId, email)
       /* "Never throws" has to be true by construction, not by inspection.
          Every caller awaits this to decide where to navigate, so a rejection
          here means no navigate call happens at all — the person finishes
@@ -116,21 +121,35 @@ export function resolvePostAuthDestination(userId: string): Promise<string> {
   return inFlight;
 }
 
-async function runResolve(userId: string): Promise<string> {
+async function runResolve(userId: string, email: string | null | undefined): Promise<string> {
   let claimed = false;
   let resumeId: string | undefined;
 
-  try {
-    ({ claimed, resumeId } = await claimGuestDraft(userId));
-  } catch (error) {
-    // The draft stays in localStorage, and the builder's recovery pass picks
-    // it up on arrival. Nothing here should block the redirect.
-    console.error("[postAuth] Could not claim guest draft:", error);
-  }
-
+  /* A browser keeps a guest's draft until someone claims it, so on a shared
+     computer the next person to sign in would collect a stranger's résumé.
+     Only file it when it's plainly theirs: they've just come from it (a
+     builder gate left a return path, which lasts an hour) or it carries
+     their email. Anything else stays on the device, and the builder asks
+     before adding it. */
   const pending = takeGuestReturnTo();
 
+  if (pending || draftBelongsTo(loadGuestDraft(), email)) {
+    try {
+      ({ claimed, resumeId } = await claimGuestDraft(userId));
+    } catch (error) {
+      // The draft stays in localStorage, and the builder's recovery pass picks
+      // it up on arrival. Nothing here should block the redirect.
+      console.error("[postAuth] Could not claim guest draft:", error);
+    }
+  }
+
   if (!pending) {
+    /* Their own draft, built on an earlier visit and filed just now: open
+       it rather than leave it to be found in My résumés. */
+    if (claimed && resumeId) {
+      setHandoffNote("claimed", null);
+      return `/builder?id=${encodeURIComponent(resumeId)}`;
+    }
     /* No interrupted journey to resume, so the usual landing rules apply. */
     return (await isAdmin(userId)) ? "/admin" : DEFAULT_DESTINATION;
   }

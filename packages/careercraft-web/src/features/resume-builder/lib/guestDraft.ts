@@ -123,6 +123,16 @@ export function hasMeaningfulGuestDraft(draft = loadGuestDraft()): boolean {
   );
 }
 
+/** True when the draft carries this email, a strong sign it belongs to whoever is signing in. */
+export function draftBelongsTo(
+  draft: GuestDraft | null,
+  email: string | null | undefined,
+): boolean {
+  const mine = email?.trim().toLowerCase();
+  const theirs = draft?.resumeData.contact?.email?.trim().toLowerCase();
+  return Boolean(mine && theirs && mine === theirs);
+}
+
 /* ── Where to send them back to after signup ──────────────── */
 
 /*

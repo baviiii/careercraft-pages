@@ -21,14 +21,46 @@ export type { AIResumeData };
 
 const MAX_VISION_PAGES = 2;
 const PDF_RENDER_SCALE = 1.5;
+/** Pages read on the text path. parse-resume reads the first 15,000 characters anyway. */
+const MAX_TEXT_PAGES = 4;
+/** Less text than this and the PDF is a scan or a picture, with nothing to read. */
+const MIN_PDF_TEXT_CHARS = 200;
+
+/** A photo, or a PDF with no text in it: only the vision path reads those, and it needs an account. */
+export class NeedsVisionError extends Error {
+  constructor() {
+    super("This file is a photo or a scan, so it has no text to read.");
+    this.name = "NeedsVisionError";
+  }
+}
+
+/** The text a PDF carries, page by page, in the order it was written. */
+async function extractPdfText(file: File): Promise<string> {
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages: string[] = [];
+  for (let i = 1; i <= Math.min(pdf.numPages, MAX_TEXT_PAGES); i++) {
+    const content = await (await pdf.getPage(i)).getTextContent();
+    pages.push(
+      content.items.map((item) => ("str" in item ? item.str + (item.hasEOL ? "\n" : " ") : "")).join(""),
+    );
+  }
+  return pages
+    .join("\n\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 /**
  * Single entry point for resume extraction.
  * TXT/DOCX → text path. PDF/images → page images, read by the model on the server (parse-resume).
+ * `textOnly` (guests, who can't use the vision path): a PDF's own text goes the text path,
+ * and a photo or scan throws NeedsVisionError.
  */
 export async function extractResumeFromFile(
   file: File,
   onProgress?: (progress: number) => void,
+  opts: { textOnly?: boolean } = {},
 ): Promise<AIResumeData> {
   const isTxt =
     file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt');
@@ -52,6 +84,17 @@ export async function extractResumeFromFile(
     if (!rawText) throw new Error('Could not extract text from this document.');
     if (onProgress) onProgress(50);
     return parseResumeTextWithAI(rawText, file.name, file.type);
+  }
+
+  if (opts.textOnly) {
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      throw new NeedsVisionError();
+    }
+    if (onProgress) onProgress(25);
+    const rawText = await extractPdfText(file);
+    if (rawText.length < MIN_PDF_TEXT_CHARS) throw new NeedsVisionError();
+    if (onProgress) onProgress(50);
+    return parseResumeTextWithAI(rawText, file.name, "application/pdf");
   }
 
   return parseResumeWithAI(file, onProgress);

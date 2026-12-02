@@ -73,7 +73,7 @@ export const CraftNav = memo(({ variant = "cream", session = null, hideAuthCtas 
                 >
                   Sign&nbsp;in
                 </button>
-                <button onClick={() => navigate("/auth")} className={btnClasses}>
+                <button onClick={() => navigate("/auth?mode=signup")} className={btnClasses}>
                   Get started <ArrowUpRight className="w-4 h-4 cc-arrow-up" />
                 </button>
               </>
@@ -112,7 +112,7 @@ export const CraftFooter = memo(() => {
           <div className="col-span-6 md:col-span-3">
             <div className="cc-label-sm text-[color:var(--ds-fg-muted)] mb-5">Product</div>
             <ul className="space-y-3 cc-font-editorial text-lg">
-              <li><a onClick={(e) => { e.preventDefault(); navigate("/auth"); }} href="/auth" className="cc-link">Get started</a></li>
+              <li><a onClick={(e) => { e.preventDefault(); navigate("/auth?mode=signup"); }} href="/auth?mode=signup" className="cc-link">Get started</a></li>
               <li><a onClick={(e) => { e.preventDefault(); navigate("/tools"); }} href="/tools" className="cc-link">All tools</a></li>
               <li><a onClick={(e) => { e.preventDefault(); navigate("/builder"); }} href="/builder" className="cc-link">Résumé builder</a></li>
               <li><a onClick={(e) => { e.preventDefault(); navigate("/tools/ats-checker"); }} href="/tools/ats-checker" className="cc-link">ATS checker</a></li>

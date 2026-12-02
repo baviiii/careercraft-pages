@@ -42,7 +42,7 @@ export function StartLink({ tool, signedIn, className, children }: { tool: Tool;
   const direct = signedIn || tool.account === "partial";
   return (
     <Link
-      to={direct ? tool.appPath : "/auth"}
+      to={direct ? tool.appPath : "/auth?mode=signup"}
       onClick={direct ? undefined : () => setGuestReturnTo(tool.appPath)}
       className={className}
     >

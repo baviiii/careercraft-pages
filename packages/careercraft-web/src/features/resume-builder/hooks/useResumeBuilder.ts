@@ -4,6 +4,7 @@
    ─────────────────────────────────────────────────────────── */
 
 import {
+  createElement,
   type Dispatch,
   type SetStateAction,
   useCallback,
@@ -13,6 +14,7 @@ import {
 } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { ToastAction, type ToastActionElement } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { usePersonalization } from "@/hooks/usePersonalization";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +24,9 @@ import type { AIResumeData } from "@/lib/resumeParseApi";
 
 import { claimGuestDraft } from "../lib/claimGuestDraft";
 import {
+  clearGuestDraft,
+  draftBelongsTo,
+  type GuestDraft,
   hasMeaningfulGuestDraft,
   loadGuestDraft,
   saveGuestDraft,
@@ -57,7 +62,7 @@ const ACCOUNT_GATE_COPY: Record<AccountGateReason, { title: string; description:
   "ai-read-file": {
     title: "Make a free account to read that file",
     description:
-      "Reading PDFs, Word files and photos needs an account. Or paste your résumé's text to keep going without one.",
+      "It's a photo or a scan, and reading those needs an account. Or paste your résumé's text to keep going without one.",
   },
   "ai-smart-import": {
     title: "Uploading needs a free account",
@@ -245,12 +250,23 @@ export function useResumeBuilder(dialogs: {
   const [isDraftPersisted, setIsDraftPersisted] = useState(true);
   const [draftRestored, setDraftRestored] = useState(false);
 
-  /** Who is signed in, for the rescue path. A ref because the effect that
-   *  needs it must not re-run when the session object identity changes. */
+  /** Who is signed in, for the rescue path. Refs because the effect that
+   *  needs them must not re-run when the session object identity changes. */
   const userIdRef = useRef<string | null>(null);
+  const userEmailRef = useRef<string | null>(null);
   /** True once the arrival message has been shown, so the rescue below does
    *  not say the same thing twice in different words. */
   const handoffAnnouncedRef = useRef(false);
+  /** The rescue's claim outlives the effect that starts it (setDraftRestored
+   *  re-runs that effect at once), so it checks this instead of the effect's
+   *  cleanup: only an unmount should stop it recording the new row's id. */
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -258,6 +274,7 @@ export function useResumeBuilder(dialogs: {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (cancelled) return;
       userIdRef.current = session?.user?.id ?? null;
+      userEmailRef.current = session?.user?.email ?? null;
       setIsGuest(!session?.user);
       setIsAuthResolved(true);
     });
@@ -266,6 +283,7 @@ export function useResumeBuilder(dialogs: {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       userIdRef.current = session?.user?.id ?? null;
+      userEmailRef.current = session?.user?.email ?? null;
       setIsGuest(!session?.user);
       setIsAuthResolved(true);
     });
@@ -462,7 +480,8 @@ export function useResumeBuilder(dialogs: {
      "guest clicked sign up" and "row inserted" leaves one sitting in
      localStorage. The old guest-only guard meant that draft became
      permanently invisible the moment they had an account: still on disk,
-     never read by anything again. Now it gets claimed on arrival instead. */
+     never read by anything again. Now it gets claimed on arrival when it's
+     theirs, and offered when it might not be. */
   useEffect(() => {
     if (!isAuthResolved || draftRestored) return;
 
@@ -481,49 +500,102 @@ export function useResumeBuilder(dialogs: {
     const draft = loadGuestDraft();
     if (!draft) return;
 
-    setResumeData(draft.resumeData);
-    setSelectedTemplate(draft.selectedTemplate);
-    setCurrentStep(draft.currentStep);
+    const open = (d: GuestDraft) => {
+      setResumeData(d.resumeData);
+      setSelectedTemplate(d.selectedTemplate);
+      setCurrentStep(d.currentStep);
+    };
 
     if (isGuest) {
+      open(draft);
       toast({
         title: "Draft restored",
         description:
           "Picking up where you left off. Saved on this device until you make an account.",
+        // On a shared computer it may be someone else's: one tap clears it.
+        action: createElement(
+          ToastAction,
+          {
+            altText: "Start a new résumé",
+            onClick: () => {
+              clearGuestDraft();
+              setResumeData(createEmptyResumeData());
+              setSelectedTemplate("modern1");
+              setCurrentStep(0);
+            },
+          },
+          "Start fresh",
+        ) as unknown as ToastActionElement,
       });
       return;
     }
 
-    /* Signed in with a stranded draft: the claim never completed. Finish it
-       now rather than leaving them to notice their résumé is missing. The
-       handoff note, if one is waiting, already told them what happened — so
-       stay quiet unless this rescue is itself the news. */
-    if (!hasMeaningfulGuestDraft(draft)) return;
+    if (!hasMeaningfulGuestDraft(draft)) {
+      clearGuestDraft();
+      return;
+    }
 
-    let cancelled = false;
-    (async () => {
+    /* Signed in with a draft still on this device: a claim that never
+       completed, or a draft left from a visit before they had an account.
+       Filing it is a rescue, and the handoff note, if one was waiting,
+       already told them what happened — so stay quiet unless this rescue is
+       itself the news. */
+    /* `opened`: the draft is the one on screen, so the editor takes the new
+       row's id. When it isn't, the id must not attach to whatever is on
+       screen, or the next save would write that over the draft. */
+    const fileIt = async (opened: boolean) => {
       try {
         const userId = userIdRef.current;
         if (!userId) return;
         const { claimed, resumeId } = await claimGuestDraft(userId);
-        if (cancelled) return;
+        if (!mountedRef.current) return;
         if (claimed && resumeId) {
-          setCurrentResumeId(resumeId);
+          if (opened) setCurrentResumeId(resumeId);
           if (!handoffAnnouncedRef.current) {
-            toast({
-              title: "Draft recovered",
-              description: "It didn't save the first time. It's in your account now.",
-            });
+            toast(
+              opened
+                ? { title: "Draft recovered", description: "It's saved to your account now." }
+                : { title: "Draft added", description: "It's in My résumés." },
+            );
           }
         }
       } catch (error) {
         console.error("[builder] Could not rescue stranded draft:", error);
       }
-    })();
-
-    return () => {
-      cancelled = true;
     };
+
+    /* It's theirs when this sign-in came from it (the handoff note said the
+       claim failed) or it carries their email. Otherwise it may be someone
+       else's from a shared computer, so ask before adding it. */
+    if (handoffAnnouncedRef.current || draftBelongsTo(draft, userEmailRef.current)) {
+      open(draft);
+      void fileIt(true);
+      return;
+    }
+
+    const who = draft.resumeData.contact?.name?.trim();
+    toast({
+      title: "A résumé draft is saved on this device",
+      description: `${who ? `For ${who}. ` : ""}Add it to your account?`,
+      action: createElement(
+        ToastAction,
+        {
+          altText: "Add the draft to my account",
+          onClick: () => {
+            // They may have started on something else since this appeared:
+            // keep that on screen and file the draft alongside it.
+            const now = gateStateRef.current.resumeData;
+            const hasWork =
+              Boolean(now.contact?.name?.trim()) ||
+              Boolean(now.summary?.trim()) ||
+              now.experience.length > 0;
+            if (!hasWork) open(draft);
+            void fileIt(!hasWork);
+          },
+        },
+        "Add it",
+      ) as unknown as ToastActionElement,
+    });
   }, [isAuthResolved, isGuest, draftRestored, resumeData, toast]);
 
   /* Persist as they work. Debounced so we aren't writing on every keystroke.

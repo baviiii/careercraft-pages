@@ -73,7 +73,7 @@ export default function ToolsIndexPage() {
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </Link>
-              <Link to="/auth" className="cc-link text-[15px]" style={{ color: "rgba(225,224,204,0.88)" }}>
+              <Link to="/auth?mode=signup" className="cc-link text-[15px]" style={{ color: "rgba(225,224,204,0.88)" }}>
                 Make a free account
               </Link>
             </div>

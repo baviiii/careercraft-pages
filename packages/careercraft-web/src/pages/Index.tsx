@@ -225,7 +225,7 @@ const Hero = memo(({ session, navigate }: { session: Session | null; navigate: (
             ) : (
               <>
                 <button
-                  onClick={() => navigate("/auth")}
+                  onClick={() => navigate("/auth?mode=signup")}
                   className="group inline-flex items-center gap-2 rounded-full py-1 pl-6 pr-1 text-sm font-medium text-[color:var(--cc-ink)] transition-all hover:gap-3 sm:text-base"
                   style={{ backgroundColor: HERO_CREAM }}
                 >
@@ -239,7 +239,7 @@ const Hero = memo(({ session, navigate }: { session: Session | null; navigate: (
                   className="group inline-flex items-center gap-2 text-sm transition-colors sm:text-base"
                   style={{ color: "rgba(225, 224, 204, 0.85)" }}
                 >
-                  Build a résumé now — no account needed
+                  Upload or build your résumé, no account needed
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
               </>
@@ -402,7 +402,7 @@ const stages: { n: string; name: string; tools: Tool[] }[] = [
       {
         title: ["Résumé", "builder"],
         face: "Start from the résumé you already have, or from nothing at all. Watch it take shape as you type.",
-        back: "Paste what you have, or upload a PDF, Word file or photo with a free account, and Faircopy sorts it into sections. Edit with the page live beside you, choose from 25 templates, then export a print-ready PDF.",
+        back: "Upload your PDF or Word file, or paste what you have, and Faircopy sorts it into sections. Edit with the page live beside you, choose from 25 templates, then export a print-ready PDF.",
         tags: ["Live preview", "25 templates", "PDF export"],
       },
       {
@@ -678,7 +678,7 @@ const CTA = memo(({ session, navigate }: { session: Session | null; navigate: (t
         </p>
         <div className="mt-10 flex items-center justify-center">
           <button
-            onClick={() => navigate(session ? "/dashboard" : "/auth")}
+            onClick={() => navigate(session ? "/dashboard" : "/auth?mode=signup")}
             className="group inline-flex items-center gap-2 rounded-full py-1 pl-6 pr-1 text-sm font-medium transition-all hover:gap-3 sm:text-base"
             style={{ backgroundColor: "var(--cc-ink)", color: HERO_CREAM }}
           >
@@ -715,7 +715,7 @@ const Index = memo(() => {
        destination is not this page's call to make; see postAuthDestination. */
     const routeSession = async (s: Session | null) => {
       if (cancelled || !s) return;
-      const destination = await resolvePostAuthDestination(s.user.id);
+      const destination = await resolvePostAuthDestination(s.user.id, s.user.email);
       if (!cancelled) navigate(destination, { replace: true });
     };
 
