@@ -696,3 +696,73 @@ allows 300 s (`mcp_timeout_seconds`).
 shows an error for work that finished.
 
 **Not urgent because:** no route is known to pass 60 s in normal use.
+
+**2026-12-02:** Networking's two builds now have 240 s too, but
+`/api/linkedin` and `/api/networking/prep` run on the 60 s default with the
+deep model. A real LinkedIn try took about 10 s, so this is headroom, not a
+seen failure. Both save their result, so a reload shows what timed out.
+
+## 24. Web searches aren't covered by the per-person AI cap
+
+**Found:** 2026-12-02, in the review of main after the Networking and LinkedIn
+pushes.
+
+The coach's web searches (Networking's events, Groups to join, the Resources
+kit, Study's web links) go straight to the AWS AgentCore web search on
+Faircopy's AWS account. Horus's per-person daily cap only counts model calls,
+so searches sit outside it. Their limits are `allowNewSearch` (6 new builds an
+hour per learner, per feature) and the 60-a-minute rate limiter, and both live
+in the memory of each Lambda copy: several copies at once multiply them, and a
+cold start resets them. The code says so (`tools/videos.ts`).
+
+**Why it matters:** one person with a free account and a script could run far
+more searches than the hourly limit suggests, on the AWS bill.
+
+**Not urgent because:** it needs a signed-in, email-confirmed account,
+remembered searches cost nothing, and at today's traffic there are few copies.
+
+**Decide later:** a shared counter (a Supabase RPC like `consume_plan_quota`,
+or searches counted in the usage ledger) before paid marketing or a uni pilot.
+
+## 25. Networking and LinkedIn: not yet seen on real data, and model leftovers
+
+**Found:** 2026-12-02, in the review of main after the Networking and LinkedIn
+pushes.
+
+- Groups to join hasn't been seen with real Facebook, Reddit or LinkedIn
+  search results: the AWS sign-in on the dev machine had expired. The first
+  live visit to Networking builds them.
+- The LinkedIn page's PDF reading was tested on a made-up two-page PDF laid
+  out like LinkedIn's, not on a real "Save to PDF" file.
+- An event pick's "why" can claim what the event covers from the learner's
+  gaps rather than the listing (seen: a GDG night said to cover "prop mutation
+  risks").
+- "From the listing" is clipped to 420 characters in the coach before the
+  site strips Markdown, so picture and link syntax uses up some of them.
+- LinkedIn's "fix on your LinkedIn" list can still end with a small date
+  nitpick.
+
+**Why it matters:** quality, not correctness. Nothing here breaks a page.
+
+**Decide later:** look at real group results after a few live visits; the
+"why" and the clipping are both small coach fixes (prompt rule, clean before
+clipping).
+
+## 26. The weekly email's switch is on by default
+
+**Found:** 2026-12-02, looking at the weekly email renderer another session
+wrote (`supabase/functions/_shared/email/weekly-digest.ts`, not committed yet).
+
+Settings' `email_weekly_digest` defaults to `true` (`useUserProfile.ts` and
+migration `20251214000001`). The renderer says it's only ever sent to people
+who opted in, as the Spam Act 2003 requires, but a switch that starts on isn't
+an opt-in: ACMA doesn't count a box ticked for you as consent.
+
+**Why it matters:** mailing everyone on the default would be marketing without
+consent, and spam complaints would hurt faircopy.au's already weak mail
+reputation.
+
+**Not urgent because:** nothing sends the email yet.
+
+**Decide later:** when the sender is built, mail only people who turned it on
+themselves (keep an opted-in time), or flip the default with a migration.
