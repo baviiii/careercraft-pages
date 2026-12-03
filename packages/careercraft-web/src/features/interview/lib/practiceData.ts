@@ -183,6 +183,8 @@ export interface MyResource {
   skill: string | null;
   status: ResourceStatus;
   rating: number | null;
+  /** When they first marked it started (the coach writes it each time it's marked started). */
+  startedAt: string | null;
   completedAt: string | null;
   createdAt: string;
 }
@@ -197,7 +199,7 @@ export async function fetchMyResources(): Promise<MyResource[]> {
   if (!uid) return [];
   const { data, error } = await supabase
     .from("user_resources")
-    .select("url, title, provider, skill, status, user_rating, completed_at, created_at")
+    .select("url, title, provider, skill, status, user_rating, started_at, completed_at, created_at")
     .eq("user_id", uid)
     .not("url", "is", null)
     .order("created_at", { ascending: false })
@@ -211,6 +213,7 @@ export async function fetchMyResources(): Promise<MyResource[]> {
     skill: r.skill,
     status: r.status === "completed" || r.status === "in_progress" ? r.status : "saved",
     rating: r.user_rating,
+    startedAt: r.started_at,
     completedAt: r.completed_at,
     createdAt: r.created_at,
   }));

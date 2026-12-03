@@ -33,10 +33,13 @@ export function ResourceProgress({
   resource,
   status: initialStatus,
   rating: initialRating = null,
+  onChange,
 }: {
   resource: TrackableResource;
   status?: ResourceStatus;
   rating?: number | null;
+  /** Told of each change as it shows, and again (`reverted`) if the save fails and it goes back. */
+  onChange?: (status: ResourceStatus | undefined, reverted?: boolean) => void;
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -44,9 +47,10 @@ export function ResourceProgress({
   const [rating, setRating] = useState<number | null>(initialRating);
   const [busy, setBusy] = useState(false);
 
-  // Their saved list can arrive after the card renders; take it when it does.
+  // Their saved list can arrive after the card renders; take it when it does, and
+  // follow it after (another control for the same link can change it, or put it back).
   useEffect(() => {
-    if (initialStatus) setStatus(initialStatus);
+    setStatus(initialStatus);
   }, [initialStatus]);
   useEffect(() => {
     if (initialRating !== null) setRating(initialRating);
@@ -56,6 +60,7 @@ export function ResourceProgress({
     if (busy) return;
     const before = { status, rating };
     setStatus(next);
+    if (next !== before.status) onChange?.(next);
     if (nextRating !== undefined) setRating(nextRating);
     setBusy(true);
     try {
@@ -74,6 +79,7 @@ export function ResourceProgress({
       void queryClient.invalidateQueries({ queryKey: MY_RESOURCES_KEY });
     } catch {
       setStatus(before.status);
+      if (next !== before.status) onChange?.(before.status, true);
       setRating(before.rating);
       toast({ title: "Couldn't save that", description: "Try again in a moment.", variant: "destructive" });
     } finally {

@@ -1,161 +1,140 @@
 /**
- * Learning → Resources: a kit for the job in the "Going for" card.
+ * Learning → Resources: a kit for the job in the "Going for" card, laid out as
+ * a small library (library/).
  *
- * Guidance names the gaps; the kit hands over material for each one, and the
- * things anyone going for the job keeps coming back to: its professional
- * bodies and references, Australian career guides, interview guides and where
- * people in the job talk. Study stays the place for lessons and drills.
+ * Guidance names the gaps; the kit hands over one thing for each, pinned on a
+ * card, and a bookcase of what people in the job keep coming back to: its
+ * books, courses, practice and references (named by the coach and checked one
+ * by one), and its Australian bodies and career guides. Study stays the place
+ * for lessons and drills; Networking and Interview Prep are a sticky note away.
  *
- * The coach builds it (the web search, Faircopy's career library and community
- * posts, then one pass that can only pick pages those returned) and saves it,
- * so the tab opens on the last kit for this job and Refresh builds a new one.
- * A build takes about half a minute and the tab can be left meanwhile: the
- * build in progress is kept outside the component (lib/useCoachBuild, shared
- * with Networking), so coming back picks it up
- * instead of starting another, and a job is only built for unasked once a
- * visit. A refresh that finds less keeps the saved kit (the coach refuses to
- * replace it, and the page keeps what it shows). The first video comes
- * through Study's video search, so nothing from YouTube is ever saved.
- *
- * Laid out like Study and Guidance: numbered sections that fold shut. Every
- * link can be saved, started and marked done, which counts towards its skill;
- * saved and started ones sit on top, finished ones at the bottom.
+ * The coach builds it (the web search, Faircopy's career library, and the
+ * shelf it names and checks) and saves it, so the tab opens on the last kit
+ * for this job and Refresh builds a new one. A build takes about half a minute
+ * and the tab can be left meanwhile: the build in progress is kept outside the
+ * component (lib/useCoachBuild, shared with Networking), so coming back picks
+ * it up instead of starting another, and a job is only built for unasked once
+ * a visit. A refresh that finds less keeps the saved kit (the coach refuses to
+ * replace it, and the page keeps what it shows).
  */
-import { useMemo, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Compass, Loader2, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { Compass, Loader2, RotateCcw } from "lucide-react";
 
-import { CAREER_COACH_AVAILABLE, careerCoach, type KitPick, type ResourceKit } from "@/lib/careerCoach";
+import { CAREER_COACH_AVAILABLE, careerCoach, type KitPick, type ResourceKit, type ShelfItem } from "@/lib/careerCoach";
 import { initials } from "@/lib/brandLogos";
 import { savedAgo, useLatestSaved } from "@/lib/savedResults";
 import { coachMessage, useCoachBuild } from "@/lib/useCoachBuild";
 import { useMyResources, type MyResource } from "@/features/interview/lib/practiceData";
 import { ResourceProgress } from "@/features/interview/components/ResourceProgress";
-import { SiteIcon, TitleLink } from "./linkParts";
+import { ONLINE, useHomeCities } from "@/features/networking/cities";
+import { TitleLink } from "./linkParts";
 import { CoachNotConnected } from "./shared";
-import { publishedYear } from "./study/dates";
-import { NotebookSection } from "./study/NotebookSection";
-import { VideoCard } from "./StudySkillLearning";
+import { Library } from "./library/Library";
+import { isWebLink, linkKey } from "./library/items";
 import "./study.css";
 import "./kit.css";
 
-type Tone = "cobalt" | "sage" | "wheat" | "clay" | "slate";
+const text = (v: unknown): string => (typeof v === "string" ? v : "");
+const oneOf = <T extends string>(v: unknown, allowed: readonly T[]): T | undefined =>
+  typeof v === "string" && (allowed as readonly string[]).includes(v) ? (v as T) : undefined;
 
-/* ── Small pieces ─────────────────────────────────────────────────────────── */
+const COSTS = ["free", "free-tier", "through-work", "paid"] as const;
+const WHENS = ["now", "next", "later"] as const;
+const SHELF_KINDS = ["book", "course", "practice", "docs"] as const;
+const CHECKS = ["open-library", "link", "search"] as const;
 
-const KINDS: Record<string, { label: string; tone: Tone }> = {
-  guide: { label: "Guide", tone: "cobalt" },
-  course: { label: "Course", tone: "sage" },
-  standard: { label: "Standard", tone: "slate" },
-  reference: { label: "Reference", tone: "slate" },
-  discussion: { label: "Discussion", tone: "wheat" },
-  community: { label: "Community", tone: "clay" },
-  tool: { label: "Tool", tone: "cobalt" },
-};
-
-function severityTone(level: string): Tone {
-  const l = level.toLowerCase();
-  if (l === "critical" || l === "high") return "clay";
-  if (l === "important" || l === "medium") return "wheat";
-  return "cobalt";
-}
-
-const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** The same link with or without a trailing slash or #anchor, as the coach compares them. */
-function linkKey(url: string): string {
-  return url.trim().replace(/#.*$/, "").replace(/\/+$/, "");
-}
-
-const isWebLink = (url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url.trim());
-
-/**
- * The kit with only web links in it. The coach only ever saves those, but a
- * saved row is the learner's own to edit, so the page never trusts it to.
- */
-function webOnly(kit: ResourceKit): ResourceKit {
-  const picks = (list: KitPick[] | undefined) => (list ?? []).filter((p) => isWebLink(p?.url));
+/** A pick with a web link and a title, and only text where the page shows text. */
+function cleanPick(p: KitPick): KitPick | null {
+  if (!isWebLink(p?.url) || !text(p.title).trim()) return null;
   return {
-    ...kit,
-    startWith: kit.startWith && isWebLink(kit.startWith.url) ? kit.startWith : null,
-    gaps: (kit.gaps ?? []).map((g) => ({ ...g, picks: picks(g.picks) })),
-    official: picks(kit.official),
-    guides: picks(kit.guides),
-    interviews: picks(kit.interviews),
-    people: picks(kit.people),
-    tips: (kit.tips ?? []).map((t) => ({ ...t, source: t.source && isWebLink(t.source.url) ? t.source : null })),
-    suggested: (kit.suggested ?? []).filter((s) => isWebLink(s?.url)),
+    ...p,
+    title: text(p.title),
+    site: text(p.site),
+    why: text(p.why),
+    kind: text(p.kind),
+    source: text(p.source),
+    get: text(p.get) || undefined,
+    effort: text(p.effort) || undefined,
+    cost: oneOf(p.cost, COSTS),
+    when: oneOf(p.when, WHENS),
+    publishedDate: text(p.publishedDate) || undefined,
+    forGap: Number.isInteger(p.forGap) ? p.forGap : undefined,
   };
 }
 
-/** Who a pick is from, as the page credits it. */
-function siteLabel(p: KitPick): string {
-  if (p.source === "career-library") return p.site === "Career library" ? "Faircopy career library" : `Career library · ${p.site}`;
-  const site = p.site.replace(/^www\./, "");
-  // Hacker News only when the link opens there: a story's own link is the article it shares.
-  return site === "news.ycombinator.com" ? "Hacker News" : site;
+function cleanShelf(list: unknown): ShelfItem[] {
+  const out: ShelfItem[] = [];
+  for (const s of Array.isArray(list) ? (list as Array<Partial<ShelfItem>>) : []) {
+    const kind = oneOf(s?.kind, SHELF_KINDS);
+    if (!kind || !isWebLink(s.url) || !text(s.title).trim()) continue;
+    const b = s.book;
+    out.push({
+      kind,
+      title: text(s.title),
+      by: text(s.by),
+      url: s.url,
+      why: text(s.why),
+      get: text(s.get),
+      effort: text(s.effort),
+      cost: oneOf(s.cost, COSTS),
+      when: oneOf(s.when, WHENS) ?? "next",
+      ...(text(s.use) && { use: text(s.use) }),
+      forGaps: Array.isArray(s.forGaps) ? s.forGaps.filter((n): n is number => Number.isInteger(n)) : [],
+      checked: oneOf(s.checked, CHECKS) ?? "link",
+      ...(b &&
+        isWebLink(b.page) && {
+          book: {
+            page: b.page,
+            // The cover's address is built from this number, so it has to be one.
+            ...(Number.isInteger(b.coverId) && b.coverId! > 0 && { coverId: b.coverId }),
+            ...(Number.isInteger(b.year) && { year: b.year }),
+            ...(isWebLink(b.freeCopy) && { freeCopy: b.freeCopy }),
+            ...(typeof b.ddc === "string" && /^\d{3}(?:\.\d+)?$/.test(b.ddc) && { ddc: b.ddc }),
+          },
+        }),
+    });
+  }
+  return out;
 }
 
-/** "3 picks" / "1 pick". */
+/**
+ * The kit with only web links, and only values the page knows how to show. The
+ * coach only ever saves those, but a saved row is the learner's own to edit,
+ * so the page never trusts it to: a field it can't show is dropped, not shown.
+ */
+function webOnly(kit: ResourceKit): ResourceKit {
+  const picks = (list: KitPick[] | undefined) =>
+    (Array.isArray(list) ? list : []).map(cleanPick).filter((p): p is KitPick => p !== null);
+  return {
+    ...kit,
+    startWith: kit.startWith ? cleanPick(kit.startWith) : null,
+    gaps: (Array.isArray(kit.gaps) ? kit.gaps : []).map((g) => ({
+      gap: text(g?.gap),
+      ...(text(g?.severity) && { severity: text(g.severity) }),
+      ...(text(g?.fix) && { fix: text(g.fix) }),
+      ...(text(g?.skill) && { skill: text(g.skill) }),
+      picks: picks(g?.picks),
+    })),
+    official: picks(kit.official),
+    guides: picks(kit.guides),
+    tips: (Array.isArray(kit.tips) ? kit.tips : [])
+      .filter((t) => text(t?.tip))
+      .map((t) => ({
+        tip: text(t.tip),
+        source: t.source && isWebLink(t.source.url) ? { title: text(t.source.title), url: t.source.url, site: text(t.source.site) } : null,
+      })),
+    ...(kit.shelf !== undefined && { shelf: cleanShelf(kit.shelf) }),
+    suggested: (Array.isArray(kit.suggested) ? kit.suggested : [])
+      .filter((x) => isWebLink(x?.url) && text(x.title))
+      .map((x) => ({ ...x, title: text(x.title), why: text(x.why), howToFind: text(x.howToFind), linkKind: text(x.linkKind), type: text(x.type) })),
+    ...(kit.reason !== undefined && { reason: text(kit.reason) || undefined }),
+  };
+}
+
+const NONE: MyResource[] = [];
+
+/** "3 links" / "1 link". */
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-/** A closed section's line: how many, and from where. */
-function shelfSummary(picks: KitPick[], empty: string): string {
-  if (!picks.length) return empty;
-  const sites = [...new Set(picks.map(siteLabel))].slice(0, 2).join(", ");
-  return `${count(picks.length, "pick")} · ${sites}${picks.length > 2 ? "…" : ""}`;
-}
-
-/** A pick's icon: the library's mark for its own documents, else the site's. */
-const PickIcon = ({ pick }: { pick: KitPick }) => (
-  <SiteIcon site={pick.site} fallback={pick.title} library={pick.source === "career-library" && pick.site === "Career library"} />
-);
-
-function KitCard({
-  pick,
-  skill,
-  mine,
-  featured = false,
-  context,
-}: {
-  pick: KitPick;
-  /** The skill finishing it counts towards. */
-  skill?: string;
-  mine?: MyResource;
-  featured?: boolean;
-  /** Under the coach's line: on the first pick, the gap it closes. */
-  context?: ReactNode;
-}) {
-  const kind = KINDS[pick.kind] ?? KINDS.guide!;
-  const year = publishedYear(pick.publishedDate);
-  return (
-    <article className={`kt-card${featured ? " kt-card--featured" : ""}`}>
-      {featured && (
-        <span className="kt-stamp" aria-hidden>
-          Start here
-        </span>
-      )}
-      <div className="kt-card__top">
-        <PickIcon pick={pick} />
-        <p className="kt-card__site">
-          {siteLabel(pick)}
-          {year ? ` · ${year}` : ""}
-        </p>
-        <span className={`st-pill st-tone-${kind.tone}`}>{kind.label}</span>
-      </div>
-      <TitleLink title={pick.title} url={pick.url} />
-      {pick.why && <p className="kt-card__why">{pick.why}</p>}
-      {context}
-      <div className="kt-card__foot">
-        <ResourceProgress
-          resource={{ url: pick.url, title: pick.title, provider: siteLabel(pick), skill }}
-          status={mine?.status}
-          rating={mine?.rating ?? null}
-        />
-      </div>
-    </article>
-  );
-}
 
 function MyResourceRow({ resource }: { resource: MyResource }) {
   return (
@@ -189,12 +168,12 @@ function Building({ field }: { field: string }) {
     <div className="kt-building" role="status" aria-live="polite">
       <div className="kt-building__head">
         <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-        <p className="kt-building__title">Building your kit for {field}</p>
+        <p className="kt-building__title">Stocking your shelf for {field}</p>
       </div>
       <ol className="kt-building__steps">
         <li>Reading the gaps in your Guidance</li>
-        <li>Searching the web for each gap, the job's references, interviews and communities</li>
-        <li>Checking Faircopy's Australian career guides</li>
+        <li>Searching the web for each gap, and for the job's Australian bodies</li>
+        <li>Naming books, courses and practice, and checking each one is real</li>
         <li>The coach picks the best and says why each one is for you</li>
       </ol>
       <p className="st-small">About half a minute. You can open another tab meanwhile; it carries on.</p>
@@ -207,17 +186,16 @@ function Building({ field }: { field: string }) {
   );
 }
 
-/* ── The panel ────────────────────────────────────────────────────────────── */
-
-interface Shelf {
-  id: string;
-  title: string;
-  tone: Tone;
-  summary: ReactNode;
-  /** What the index calls it, with its count. */
-  index: string;
-  n: number;
-  body: ReactNode;
+/** The gaps card's picks finished, as a ring. */
+function Ring({ done, total }: { done: number; total: number }) {
+  const r = 19;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg className="lb-ring" viewBox="0 0 46 46" aria-hidden>
+      <circle className="lb-ring__bg" cx="23" cy="23" r={r} />
+      <circle className="lb-ring__fg" cx="23" cy="23" r={r} strokeDasharray={c} style={{ strokeDashoffset: c * (1 - done / total) }} />
+    </svg>
+  );
 }
 
 export default function ResourcesPanel({
@@ -235,7 +213,8 @@ export default function ResourcesPanel({
 }) {
   const guidance = useLatestSaved<unknown>("career_guidance", field);
   const { data: mine } = useMyResources();
-  const [signals, setSignals] = useState<Record<string, number>>({});
+  const homes = useHomeCities();
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
 
   // The saved kit, or one built for this job (the panel is remounted when the
   // job changes, so a kit never crosses jobs). See lib/useCoachBuild.
@@ -259,297 +238,28 @@ export default function ResourcesPanel({
     failMessage: (e) => coachMessage(e, "The coach couldn't build a kit just now. Try again in a moment."),
   });
 
-  const myByLink = useMemo(() => new Map((mine ?? []).map((r) => [linkKey(r.url), r])), [mine]);
-  const own = (p: KitPick) => myByLink.get(linkKey(p.url));
-  const underway = (mine ?? []).filter((r) => r.status !== "completed");
+  const inKit = new Set(
+    kit
+      ? [
+          ...(kit.startWith ? [kit.startWith.url] : []),
+          ...kit.gaps.flatMap((g) => g.picks.map((p) => p.url)),
+          ...kit.official.map((p) => p.url),
+          ...kit.guides.map((p) => p.url),
+          ...(kit.shelf ?? []).map((s) => s.url),
+        ].map(linkKey)
+      : [],
+  );
+  const underway = (mine ?? []).filter((r) => r.status !== "completed" && !inKit.has(linkKey(r.url)));
   const finished = (mine ?? []).filter((r) => r.status === "completed");
-
-  // The first video, through Study's search: the same request Study makes, so its cache serves both.
-  const watch = useQuery({
-    queryKey: ["kit-watch", field ?? "", kit?.watchSkill ?? ""],
-    queryFn: () => careerCoach.skillVideos({ skill: kit!.watchSkill!, field }),
-    enabled: Boolean(CAREER_COACH_AVAILABLE && field && kit?.watchSkill),
-    staleTime: 6 * 60 * 60_000,
-    retry: false,
-  });
-  const video = watch.data?.videos[0];
+  const city = homes.data?.find((c) => c !== ONLINE) ?? null;
 
   const guidanceNewer = Boolean(
     kit && guidance.data && Date.parse(guidance.data.savedAt) > Date.parse(kit.builtAt) + 60_000,
   );
-  const drill = (skill: string) => onDrill?.(skill);
-
-  const open = (id: string) => {
-    setSignals((s) => ({ ...s, [id]: (s[id] ?? 0) + 1 }));
-    requestAnimationFrame(() =>
-      document.getElementById(`study-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
-  };
-
-  const shelves: Shelf[] = [];
-  if (underway.length) {
-    shelves.push({
-      id: "kit-mine",
-      title: "Your list",
-      tone: "slate",
-      summary: `${count(underway.length, "link")} saved or started`,
-      index: "Your list",
-      n: underway.length,
-      body: (
-        <ul className="kt-mines">
-          {underway.map((r) => (
-            <MyResourceRow key={r.url} resource={r} />
-          ))}
-        </ul>
-      ),
-    });
-  }
-
   // A kit with nothing in it (nothing turned up at all) isn't saved; it only says why.
-  const empty = kit?.pickedBy === "none";
-  if (kit && !empty) {
-    // The gap the first pick was found for, so its card can say what it closes.
-    const startGap = kit.startWith?.forGap ? kit.gaps[kit.startWith.forGap - 1] : undefined;
-    if (kit.startWith || video) {
-      shelves.push({
-        id: "kit-start",
-        title: "Start with this",
-        tone: "cobalt",
-        summary: kit.startWith?.title ?? `A first video on ${kit.watchSkill}`,
-        index: "Start here",
-        n: (kit.startWith ? 1 : 0) + (video ? 1 : 0),
-        body: (
-          <div className={`kt-start${kit.startWith && video ? " kt-start--two" : ""}`}>
-            {kit.startWith && (
-              <KitCard
-                pick={kit.startWith}
-                featured
-                mine={own(kit.startWith)}
-                skill={startGap?.skill}
-                context={
-                  startGap && (
-                    <div className="kt-closes">
-                      <p className="kt-closes__label">Closes your gap</p>
-                      <p className="kt-closes__gap">
-                        <span>{startGap.gap}</span>
-                        {startGap.severity && (
-                          <span className={`st-pill st-tone-${severityTone(startGap.severity)}`}>{sentence(startGap.severity)}</span>
-                        )}
-                      </p>
-                      {startGap.fix && <p className="kt-closes__fix">{startGap.fix}</p>}
-                    </div>
-                  )
-                }
-              />
-            )}
-            {video && (
-              <div className="kt-watch">
-                <p className="st-label st-tone-wheat">Watch first · {kit.watchSkill}</p>
-                <VideoCard video={video} onPractise={drill} />
-              </div>
-            )}
-          </div>
-        ),
-      });
-    }
-
-    const gapPicks = kit.gaps.reduce((n, g) => n + g.picks.length, 0);
-    // With only the coach's suggestions, a list of gaps with nothing under each says nothing.
-    if (kit.pickedBy !== "suggested") {
-      shelves.push({
-      id: "kit-gaps",
-      title: "For your gaps",
-      tone: "wheat",
-      summary: kit.gaps.length
-        ? `${count(gapPicks, "pick")} for ${count(kit.gaps.length, "gap")}${kit.gapsFrom === "guidance" ? " in your Guidance read" : ""}`
-        : "Get a Guidance read to see material for your gaps",
-      index: "Your gaps",
-      n: gapPicks,
-      body: kit.gaps.length ? (
-        <div className="kt-gaps">
-          <p className="kt-from">
-            {kit.gapsFrom === "guidance" ? (
-              <>
-                From your latest Guidance read.{" "}
-                <button type="button" className="st-textbtn" onClick={() => onNavigate?.("guidance")}>
-                  Open Guidance
-                </button>
-              </>
-            ) : (
-              <>
-                From your weakest tested skills.{" "}
-                <button type="button" className="st-textbtn" onClick={() => onNavigate?.("guidance")}>
-                  Get a Guidance read
-                </button>{" "}
-                for gaps beyond skills.
-              </>
-            )}
-          </p>
-          {kit.gaps.map((g, i) => (
-            <div key={`${g.gap}-${i}`} className="kt-gap">
-              <div className="kt-gap__head">
-                <span className="kt-gap__n" aria-hidden>
-                  {i + 1}
-                </span>
-                <div className="min-w-0">
-                  <p className="kt-gap__name">
-                    <span>{g.gap}</span>
-                    {g.severity && (
-                      <span className={`st-pill st-tone-${severityTone(g.severity)} shrink-0`}>{sentence(g.severity)}</span>
-                    )}
-                  </p>
-                  {g.fix && (
-                    <p className="kt-gap__fix">
-                      <span>Fastest fix:</span> {g.fix}
-                    </p>
-                  )}
-                </div>
-                {g.skill && onDrill && (
-                  <button type="button" className="cc-action cc-action--ghost cc-action--sm shrink-0" onClick={() => drill(g.skill!)}>
-                    Drill it
-                  </button>
-                )}
-              </div>
-              {g.picks.length ? (
-                <div className="kt-grid">
-                  {g.picks.map((p) => (
-                    <KitCard key={p.url} pick={p} mine={own(p)} skill={g.skill} />
-                  ))}
-                </div>
-              ) : (
-                <p className="st-small kt-gap__none">Nothing good enough turned up for this one this time.</p>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="kt-cta">
-          <Compass className="h-5 w-5 shrink-0" aria-hidden />
-          <div>
-            <p className="kt-cta__title">Guidance names your gaps; this kit finds material for each one.</p>
-            <p className="st-small mt-1">Get your read there, then refresh this kit.</p>
-          </div>
-          <button type="button" className="cc-action cc-action--sm shrink-0" onClick={() => onNavigate?.("guidance")}>
-            Get my read
-          </button>
-        </div>
-      ),
-      });
-    }
-
-    const section = (id: string, title: string, tone: Tone, index: string, picks: KitPick[], empty: string) => {
-      if (!picks.length) return;
-      shelves.push({
-        id,
-        title,
-        tone,
-        summary: shelfSummary(picks, empty),
-        index,
-        n: picks.length,
-        body: (
-          <div className="kt-grid">
-            {picks.map((p) => (
-              <KitCard key={p.url} pick={p} mine={own(p)} />
-            ))}
-          </div>
-        ),
-      });
-    };
-    section("kit-official", "The job's references", "sage", "References", kit.official, "Professional bodies and standards");
-    section("kit-guides", "Australian career guides", "clay", "Australian guides", kit.guides, "Getting in, pathways and pay");
-    section("kit-interviews", "Interviews for this job", "cobalt", "Interviews", kit.interviews, "How its interviews go");
-    section("kit-people", "People in the job", "slate", "People", kit.people, "Forums, groups and associations");
-
-    if (kit.suggested.length) {
-      shelves.push({
-        id: "kit-suggested",
-        title: "The coach's suggestions",
-        tone: "slate",
-        summary: `${count(kit.suggested.length, "suggestion")}: no page turned up good enough`,
-        index: "Suggestions",
-        n: kit.suggested.length,
-        body: (
-          <div className="space-y-4">
-            <p className="st-note st-note--warn">
-              No page good enough turned up{kit.reason ? ` (${kit.reason})` : ""}, so these are the coach's own
-              suggestions. Each link opens the page it named when we could check it, and otherwise searches the web: check
-              it before you rely on it.
-            </p>
-            <div className="kt-grid">
-              {kit.suggested.map((s) => (
-                <article key={s.url} className="kt-card">
-                  <div className="kt-card__top">
-                    <span className="kt-icon kt-icon--initials" aria-hidden>
-                      {initials(s.title)}
-                    </span>
-                    <p className="kt-card__site">{s.linkKind === "direct" ? "Coach's pick · link checked" : "Searches the web"}</p>
-                    <span className="st-pill">Coach suggestion</span>
-                  </div>
-                  <TitleLink title={s.title} url={s.url} />
-                  {s.why && <p className="kt-card__why">{s.why}</p>}
-                  {s.howToFind && (
-                    <p className="st-small">
-                      <span className="font-semibold">How to find it:</span> {s.howToFind}
-                    </p>
-                  )}
-                  <div className="kt-card__foot">
-                    <ResourceProgress
-                      resource={{ url: s.url, title: s.title, provider: "Suggested by the coach" }}
-                      status={myByLink.get(linkKey(s.url))?.status}
-                    />
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        ),
-      });
-    }
-
-    if (kit.tips.length) {
-      shelves.push({
-        id: "kit-tips",
-        title: "Tips from these pages",
-        tone: "wheat",
-        summary: kit.tips[0]!.tip,
-        index: "Tips",
-        n: kit.tips.length,
-        body: (
-          <ol className="kt-tips">
-            {kit.tips.map((t, i) => (
-              <li key={i} className="kt-tip">
-                <span className="kt-tip__n" aria-hidden>
-                  {i + 1}
-                </span>
-                <div className="min-w-0">
-                  <p className="kt-tip__text">{t.tip}</p>
-                  {t.source ? (
-                    <a className="kt-tip__src" href={t.source.url} target="_blank" rel="noreferrer">
-                      From {t.source.site.replace(/^www\./, "")}
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                    </a>
-                  ) : (
-                    <p className="kt-tip__src kt-tip__src--none">The coach's own advice</p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        ),
-      });
-    }
-  }
-
-  const kitPickCount = kit
-    ? (kit.startWith ? 1 : 0) +
-      kit.gaps.reduce((n, g) => n + g.picks.length, 0) +
-      kit.official.length +
-      kit.guides.length +
-      kit.interviews.length +
-      kit.people.length
-    : 0;
-  const gapsCovered = kit ? kit.gaps.filter((g) => g.picks.length).length : 0;
-  const indexed = shelves.filter((s) => s.n > 0);
+  const empty = kit?.pickedBy === "none" && !kit.shelf?.length;
+  const shelfOnly = kit?.pickedBy === "none" && Boolean(kit.shelf?.length);
+  const showLibrary = Boolean(kit && !empty && kit.pickedBy !== "suggested");
 
   return (
     <div className="cc-study cc-kit space-y-5">
@@ -567,53 +277,28 @@ export default function ResourcesPanel({
             </p>
           )}
         </div>
-        {kit && kitPickCount > 0 && (
-          <div className="st-tallies">
-            <div className="st-tally st-tone-cobalt">
-              <p className="st-tally__n">{kitPickCount}</p>
-              <p className="st-tally__label">picks for you</p>
-            </div>
-            {kit.gaps.length > 0 && (
-              <div className="st-tally st-tone-wheat">
-                <p className="st-tally__n">
-                  {gapsCovered}
-                  <small>/{kit.gaps.length}</small>
-                </p>
-                <p className="st-tally__label">gaps covered</p>
-              </div>
+        {field && (kit || building || failure || (CAREER_COACH_AVAILABLE && !reading)) && (
+          <div className="lb-prog">
+            {showLibrary && progress.total > 0 && (
+              <>
+                <Ring done={progress.done} total={progress.total} />
+                <div>
+                  <p className="lb-prog__n">
+                    <b>{progress.done}</b> of {progress.total}
+                  </p>
+                  <p className="lb-prog__l">gap picks finished</p>
+                </div>
+              </>
             )}
-            {kit.guides.length > 0 && (
-              <div className="st-tally st-tone-clay">
-                <p className="st-tally__n">{kit.guides.length}</p>
-                <p className="st-tally__label">Australian guides</p>
-              </div>
+            {CAREER_COACH_AVAILABLE && (
+              <button type="button" className="cc-action cc-action--ghost cc-action--sm shrink-0" onClick={() => void build()} disabled={building}>
+                {building ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <RotateCcw className="h-3.5 w-3.5" aria-hidden />}
+                {building ? "Building…" : kit ? "Refresh kit" : failure ? "Try again" : "Build kit"}
+              </button>
             )}
           </div>
         )}
       </header>
-
-      {field && (kit || building || failure || (CAREER_COACH_AVAILABLE && !reading)) && (
-        <div className="kt-bar">
-          {indexed.length > 1 ? (
-            <nav className="kt-index" aria-label="In this kit">
-              {indexed.map((s) => (
-                <button key={s.id} type="button" className={`kt-index__chip st-tone-${s.tone}`} onClick={() => open(s.id)}>
-                  {s.index}
-                  <span>{s.n}</span>
-                </button>
-              ))}
-            </nav>
-          ) : (
-            <span />
-          )}
-          {CAREER_COACH_AVAILABLE && (
-            <button type="button" className="cc-action cc-action--ghost cc-action--sm shrink-0" onClick={() => void build()} disabled={building}>
-              {building ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <RotateCcw className="h-3.5 w-3.5" aria-hidden />}
-              {building ? "Building…" : kit ? "Refresh kit" : failure ? "Try again" : "Build kit"}
-            </button>
-          )}
-        </div>
-      )}
 
       {guidanceNewer && !building && (
         <p className="st-note">
@@ -624,10 +309,25 @@ export default function ResourcesPanel({
           for material on its gaps.
         </p>
       )}
+      {kit && kit.shelf === undefined && !empty && CAREER_COACH_AVAILABLE && !building && (
+        <p className="st-note">
+          New: books, courses and practice for your job, each one checked before it's shelved.{" "}
+          <button type="button" className="st-textbtn" onClick={() => void build()}>
+            Refresh your kit
+          </button>{" "}
+          to fill your shelf.
+        </p>
+      )}
       {kit?.pickedBy === "ranked" && (
         <p className="st-note st-note--warn">
-          In the search engine's order: the coach couldn't review these this time, so there's no line on why. Refresh to
-          try again.
+          Your gaps' picks are in the search engine's order: the coach couldn't review them this time, so there's no line on
+          why. Refresh to try again.
+        </p>
+      )}
+      {shelfOnly && !building && (
+        <p className="st-note st-note--warn">
+          Nothing turned up for your gaps this time{kit?.reason ? ` (${kit.reason})` : ""}. The shelf still has what people in
+          the job keep coming back to. Refresh to search again.
         </p>
       )}
       {failure && <p className="st-note st-note--warn">{failure}</p>}
@@ -645,23 +345,80 @@ export default function ResourcesPanel({
 
       {!CAREER_COACH_AVAILABLE && <p className="st-small">Resources need the career coach.</p>}
 
-      {shelves.map((s, i) => (
-        <NotebookSection
-          key={s.id}
-          id={s.id}
-          n={String(i + 1).padStart(2, "0")}
-          title={s.title}
-          tone={s.tone}
-          summary={s.summary}
-          openSignal={signals[s.id]}
-        >
-          <div className="pt-4">{s.body}</div>
-        </NotebookSection>
-      ))}
+      {kit && showLibrary && kit.gaps.length === 0 && (
+        <div className="kt-cta">
+          <Compass className="h-5 w-5 shrink-0" aria-hidden />
+          <div>
+            <p className="kt-cta__title">Guidance names your gaps; this card fills with one thing for each.</p>
+            <p className="st-small mt-1">Get your read there, then refresh this kit.</p>
+          </div>
+          <button type="button" className="cc-action cc-action--sm shrink-0" onClick={() => onNavigate?.("guidance")}>
+            Get my read
+          </button>
+        </div>
+      )}
 
+      {kit && showLibrary && (
+        <Library
+          kit={kit}
+          mine={mine ?? NONE}
+          plate={`${field ?? kit.field}${level ? ` · ${level}` : ""}`}
+          city={city}
+          onDrill={onDrill}
+          onGuidance={() => onNavigate?.("guidance")}
+          onProgress={setProgress}
+        />
+      )}
+
+      {kit?.pickedBy === "suggested" && kit.suggested.length > 0 && (
+        <section className="space-y-4">
+          <p className="st-note st-note--warn">
+            No page good enough turned up{kit.reason ? ` (${kit.reason})` : ""}, so these are the coach's own suggestions.
+            Each link opens the page it named when we could check it, and otherwise searches the web: check it before you
+            rely on it.
+          </p>
+          <div className="kt-grid">
+            {kit.suggested.map((s) => (
+              <article key={s.url} className="kt-card">
+                <div className="kt-card__top">
+                  <span className="kt-icon kt-icon--initials" aria-hidden>
+                    {initials(s.title)}
+                  </span>
+                  <p className="kt-card__site">{s.linkKind === "direct" ? "Coach's pick · link checked" : "Searches the web"}</p>
+                  <span className="st-pill">Coach suggestion</span>
+                </div>
+                <TitleLink title={s.title} url={s.url} />
+                {s.why && <p className="kt-card__why">{s.why}</p>}
+                {s.howToFind && (
+                  <p className="st-small">
+                    <span className="font-semibold">How to find it:</span> {s.howToFind}
+                  </p>
+                )}
+                <div className="kt-card__foot">
+                  <ResourceProgress
+                    resource={{ url: s.url, title: s.title, provider: "Suggested by the coach" }}
+                    status={(mine ?? []).find((r) => linkKey(r.url) === linkKey(s.url))?.status}
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {underway.length > 0 && (
+        <details className="kt-finished">
+          <summary>Also on your list ({count(underway.length, "link")} saved or started elsewhere)</summary>
+          <ul className="kt-mines">
+            {underway.map((r) => (
+              <MyResourceRow key={r.url} resource={r} />
+            ))}
+          </ul>
+        </details>
+      )}
       {finished.length > 0 && (
         <details className="kt-finished">
-          <summary>Finished ({finished.length})</summary>
+          <summary>Everything you've finished ({finished.length})</summary>
           <ul className="kt-mines">
             {finished.map((r) => (
               <MyResourceRow key={r.url} resource={r} />

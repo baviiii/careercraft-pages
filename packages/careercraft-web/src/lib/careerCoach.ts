@@ -330,6 +330,9 @@ export type ResourceStatus = "saved" | "in_progress" | "completed";
 
 export type KitKind = "guide" | "course" | "standard" | "reference" | "discussion" | "community" | "tool";
 
+export type KitCost = "free" | "free-tier" | "through-work" | "paid";
+export type KitWhen = "now" | "next" | "later";
+
 /** A page in the kit: always one a search or Faircopy's career library returned. */
 export interface KitPick {
   title: string;
@@ -342,6 +345,34 @@ export interface KitPick {
   publishedDate?: string;
   /** On "start with this": the gap (from 1) it was found for. */
   forGap?: number;
+  /** The coach's lines (kits from 2026-12 on): what they'll be able to do after it, how long, what it costs, when. */
+  get?: string;
+  effort?: string;
+  cost?: KitCost;
+  when?: KitWhen;
+}
+
+/**
+ * Something on the shelf: a book, course, place to practise or reference the
+ * coach named, checked before it was saved (a book in Open Library; anything
+ * else on its own page, or found under its name by a search of its site).
+ */
+export interface ShelfItem {
+  kind: "book" | "course" | "practice" | "docs";
+  title: string;
+  /** A book's authors; otherwise who runs it. */
+  by: string;
+  url: string;
+  why: string;
+  get: string;
+  effort: string;
+  cost?: KitCost;
+  when: KitWhen;
+  use?: string;
+  /** The gaps (from 1) it helps with. */
+  forGaps: number[];
+  checked: "open-library" | "link" | "search";
+  book?: { page: string; coverId?: number; year?: number; freeCopy?: string; ddc?: string };
 }
 
 export interface KitGap {
@@ -362,14 +393,17 @@ export interface ResourceKit {
   gaps: KitGap[];
   official: KitPick[];
   guides: KitPick[];
-  interviews: KitPick[];
-  people: KitPick[];
+  /** Kits saved before 2026-12 only; the page no longer shows them (Interview Prep and Networking have their own pages). */
+  interviews?: KitPick[];
+  people?: KitPick[];
   /** A skill to watch one lesson on first; its video comes from skillVideos, never saved. */
   watchSkill: string | null;
   tips: Array<{ tip: string; source: { title: string; url: string; site: string } | null }>;
+  /** Kits from 2026-12 on: books, courses, practice and references, each one checked. Absent from older kits. */
+  shelf?: ShelfItem[];
   /** Only when nothing turned up: the coach's own suggestions, each link opening the page or a web search. */
   suggested: Array<{ title: string; url: string; linkKind: string; why: string; howToFind: string; type: string }>;
-  /** "ranked": in the search engine's order, the coach couldn't review them. */
+  /** "ranked": in the search engine's order, the coach couldn't review them. "none": no search picks (there may still be a shelf). */
   pickedBy: "coach" | "ranked" | "suggested" | "none";
   reason?: string;
   builtAt: string;

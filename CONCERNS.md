@@ -615,11 +615,10 @@ gated paths, and the round trips are cached.
 
 ## 21. Learning → Resources leans on Hacker News, and lets a launch through
 
-**Mostly resolved 2026-11-28 (not yet pushed):** Resources is now a kit the
-coach builds from the web search, the knowledge base and community posts
-(`build_resource_kit`), with the launch filter in both Hacker News passes and
-tips whose source is always a page the coach was shown. Still open: the last
-bullet below. `find_proven_resources` and `get_proven_tips` stay for MCP
+**Resolved for Resources 2026-12-04:** the kit (`build_resource_kit`, live
+since 2026-11-29) no longer uses Hacker News or Reddit posts at all: its shelf
+of checked books, courses and practice replaced them (see #27). Still open: the
+last bullet below. `find_proven_resources` and `get_proven_tips` stay for MCP
 clients, and `findEvidence`'s on-topic-but-not-evidence thread is still the
 "proof" on interview feedback, certification moves and concept explanations.
 Original note kept below.
@@ -766,3 +765,41 @@ reputation.
 
 **Decide later:** when the sender is built, mail only people who turned it on
 themselves (keep an opted-in time), or flip the default with a migration.
+
+## 27. Resources' shelf is thin with the coach's model, and needs Open Library up
+
+**Found:** 2026-12-03, trying the shelf step on five jobs before building the
+page (developer, registered nurse, electrician, accountant, primary teacher).
+
+The coach's model (Claude Haiku 4.5 through Horus, for both "fast" and "deep")
+names real classics for some jobs (*Learning React*, *The Pragmatic
+Programmer*, Tomlinson on differentiation, *Storytelling with Data*, react.dev,
+the ATO's GST pages) but makes up many courses, apps and pages (an "ISBAR
+Handover Simulator", "RxCalc", a React problem set on LeetCode). The checks drop
+what they can't confirm, so a shelf ends up with about 1 to 4 things per job,
+mostly books and official sites, where it has room for 10.
+
+- A book is only kept when openlibrary.org answers. It was down for hours on
+  2026-12-03 (covers.openlibrary.org and archive.org still answered). A
+  refresh whose shelf comes back empty keeps the saved one, but a first build
+  during an outage has no books.
+- The page check fetches each named page. Sites that turn the checker away
+  (ahpra.gov.au and nursingmidwiferyboard.gov.au answer "Request Rejected") or
+  draw their page with script (freecodecamp.org/learn) only get in through the
+  search fallback, at most 4 searches a build.
+- The checks prove a thing exists under that name, not that it fits
+  Australia: the trial kept a real UK wiring book for an Australian
+  electrician. The prompt now asks for Australian editions of anything about a
+  licence, code, law or clinical standard.
+
+**Why it matters:** the shelf is the part meant to make Resources feel
+generous; a thin one is honest but less useful.
+
+**Not urgent because:** nothing unchecked reaches the page, and the gaps card
+and the Australian picks still fill the bookcase.
+
+**Decide later:** a stronger model for this one call (a Horus setting), a small
+hand-checked starter shelf for the commonest jobs, or Open Library's subject
+search to choose books from instead of naming them. The kit's `_meta.shelf`
+says how many were named, kept and found by search: look at a week of real
+builds first.
