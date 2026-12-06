@@ -359,3 +359,13 @@
   .cc-kit :is(.kt-card, .kt-index__chip):hover,
   .cc-kit .kt-card__title:hover .kt-card__arrow { transform: none; }
 }
+
+/* The build's steps tick through as it goes: done, the one under way, the ones to come. */
+.cc-kit .kt-building__steps li { transition: color 0.3s ease, opacity 0.3s ease; }
+.cc-kit .kt-building__steps li.later { opacity: 0.45; }
+.cc-kit .kt-building__steps li.now { font-weight: 600; color: var(--st-ink); }
+.cc-kit .kt-building__steps li.done::before { content: "✓"; background: rgba(63, 122, 92, 0.16); color: #2F6B4E; }
+@media (prefers-reduced-motion: no-preference) {
+  .cc-kit .kt-building__steps li.now::before { animation: kt-step-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes kt-step-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(42, 82, 204, 0.28); } 50% { box-shadow: 0 0 0 6px rgba(42, 82, 204, 0); } }

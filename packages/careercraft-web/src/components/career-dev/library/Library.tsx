@@ -211,7 +211,9 @@ export function Library({
     .filter((x) => statusOf(x.id) === "completed")
     .sort((a, b) => (dates(a.id).finished ?? "").localeCompare(dates(b.id).finished ?? ""));
   const openItem = open ? byId.get(open) : undefined;
-  const kinds = (["book", "guide", "course", "practice", "docs", "australian"] as SpineKind[]).filter((k) => items.some((x) => x.kind === k));
+  const kinds = (["book", "course", "guide", "practice", "official", "docs", "australian"] as SpineKind[]).filter((k) => items.some((x) => x.kind === k));
+  // Now always shows (it says when it's all done); Next and Later only when they hold something.
+  const rows = ROWS.filter((w) => w === "now" || items.some((x) => x.when === w && statusOf(x.id) !== "completed"));
   const progress = (item: LibItem) => (
     <ResourceProgress
       resource={{ url: item.url, title: item.title, provider: item.by, skill: item.skill }}
@@ -225,9 +227,10 @@ export function Library({
     const status = statusOf(x.id);
     const lit = spot > 0 && x.gaps.includes(spot);
     const perRow = Math.max(1, Math.floor((x.look.w - 4) / 16));
-    const rows = Math.ceil(x.gaps.length / perRow);
-    const gt = x.kind === "australian" ? 16 : 7;
-    const tt = x.gaps.length ? gt + rows * 16 + 4 : x.kind === "australian" ? 18 : 10;
+    const stickerRows = Math.ceil(x.gaps.length / perRow);
+    const booklet = x.kind === "australian" || x.kind === "official";
+    const gt = booklet ? 16 : 7;
+    const tt = x.gaps.length ? gt + stickerRows * 16 + 4 : booklet ? 18 : 10;
     const cost = costLabel(x.cost, x.kind);
     const label = [
       x.title,
@@ -394,7 +397,7 @@ export function Library({
       <div className="lb-lib">
         <div className="lb-case" ref={caseRef}>
           <span className="lb-plate">{plate}</span>
-          {ROWS.map((w) => {
+          {rows.map((w, r) => {
             const on = items.filter((x) => x.when === w && statusOf(x.id) !== "completed");
             return (
               <div key={w} className="lb-row">
@@ -402,7 +405,7 @@ export function Library({
                 <div className={`lb-books${spot ? " spotting" : ""}`} role="group" aria-label={`${WHEN_LABEL[w]} shelf`}>
                   {on.map((x) => spine(x, shelved++))}
                   {!on.length && <span className="lb-empty">{EMPTY_ROW[w]}</span>}
-                  {w === "later" ? <Plant /> : on.length > 0 && <span className="lb-bend" aria-hidden />}
+                  {r === rows.length - 1 ? <Plant /> : on.length > 0 && <span className="lb-bend" aria-hidden />}
                 </div>
               </div>
             );

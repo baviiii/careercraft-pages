@@ -2,16 +2,18 @@
  * Learning → Resources as a small library: everything in a kit becomes an
  * item on one bookcase, and this file says how each one stands there.
  *
- * Its shape says what it is (a book, a printed web page, a course binder, a
- * practice workbook, a reference volume, an Australian booklet), its
+ * Its shape says what it is (a book, a printed article, a course binder, a
+ * practice workbook, a reference volume, a professional body's booklet), its
  * thickness how long it takes, its shelf when it's for (Now, Next, Later), and
  * coloured stickers which of the learner's gaps it helps with. Nothing here
- * is invented: every item is a pick or a checked shelf item from the coach,
- * and the spine label is a real Dewey number from Open Library, or none.
+ * is invented: every item is something a real source returned (version 3
+ * kits) or a pick or checked shelf item (earlier ones), its facts are its
+ * source's own, and the spine label is a real Dewey number from Open Library,
+ * or none.
  */
-import type { KitCost, KitPick, KitWhen, ResourceKit, ShelfItem } from "@/lib/careerCoach";
+import type { ItemFacts, KitCost, KitPick, KitWhen, ResourceKit, ShelfItem } from "@/lib/careerCoach";
 
-export type SpineKind = "book" | "guide" | "course" | "practice" | "docs" | "australian";
+export type SpineKind = "book" | "guide" | "course" | "practice" | "docs" | "official" | "australian";
 export type Status = "saved" | "in_progress" | "completed";
 
 /** Gap sticker colours, gap 1 first. */
@@ -20,10 +22,11 @@ export const gapColor = (gap: number) => GAP_COLORS[(gap - 1) % GAP_COLORS.lengt
 
 export const KIND_LABEL: Record<SpineKind, string> = {
   book: "Book",
-  guide: "Web page",
+  guide: "Article",
   course: "Course",
   practice: "Practice",
   docs: "Reference",
+  official: "Professional body",
   australian: "Australian",
 };
 
@@ -34,6 +37,7 @@ const NOUN: Record<SpineKind, string> = {
   course: "binder",
   practice: "workbook",
   docs: "reference",
+  official: "booklet",
   australian: "booklet",
 };
 
@@ -77,6 +81,12 @@ export interface LibItem {
   tip?: string;
   /** A search pick's date, when the search gave one. */
   publishedDate?: string;
+  /** What it is, in one plain sentence (version 3 kits). */
+  what?: string;
+  /** The site it's on. */
+  site: string;
+  /** What its own source says: summary, picture, length, price, rating. */
+  facts?: ItemFacts;
   /** The gaps (from 1) it helps with: its stickers. */
   gaps: number[];
   /** On the gaps card: the gap (from 1) it's the pick for. */
@@ -125,6 +135,7 @@ const SWATCHES: Record<SpineKind, Swatch[]> = {
   course: [["#2A52CC", "blue"], ["#3F7A5C", "green"], ["#C0603F", "orange"], ["#5B6372", "grey"]],
   practice: [["#C0603F", "orange"], ["#B4872C", "mustard"], ["#3F7A5C", "green"], ["#2A52CC", "blue"]],
   docs: [["#363C47", "charcoal"], ["#1E3D9E", "navy"], ["#5B6372", "slate"], ["#2F5B44", "green"]],
+  official: [["#E3E8F0", "grey", true], ["#ECE9DF", "cream", true], ["#F1E6D2", "sand", true]],
   australian: [["#ECE9DF", "cream", true], ["#E3E8F0", "grey", true], ["#F1E6D2", "sand", true]],
 };
 
@@ -135,14 +146,16 @@ const SIZE: Record<SpineKind, { w: [number, number]; h: [number, number] }> = {
   course: { w: [50, 14], h: [184, 10] },
   practice: { w: [30, 12], h: [158, 14] },
   docs: { w: [34, 18], h: [186, 12] },
+  official: { w: [24, 8], h: [132, 20] },
   australian: { w: [22, 8], h: [128, 20] },
 };
 
 const CODE: Record<Exclude<SpineKind, "book">, string> = {
-  guide: "WEB",
+  guide: "ART",
   course: "COURSE",
   practice: "PRAC",
   docs: "REF",
+  official: "ORG",
   australian: "AU",
 };
 
@@ -185,6 +198,14 @@ function cutter(by: string): string {
   return surname.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
 }
 
+/** How long it takes, in words a thickness can read: the source's own length first. */
+function lengthWords(effort: string | undefined, facts: ItemFacts | undefined): string | undefined {
+  if (facts?.minutes) return facts.minutes >= 60 ? `${Math.round(facts.minutes / 60)} hours` : `${facts.minutes} min`;
+  if (facts?.length) return facts.length;
+  if (facts?.pages) return facts.pages > 250 ? "slow read, weeks" : "a few hours";
+  return effort;
+}
+
 function lookFor(kind: SpineKind, key: string, title: string, effort: string | undefined, swatch: Swatch, book?: ShelfItem["book"], by = ""): SpineLook {
   const h = hash(key);
   const size = SIZE[kind];
@@ -221,11 +242,28 @@ function pickChecked(p: KitPick): string {
   return p.why ? "Found by a web search; the coach picked it from what the search returned." : "Found by a web search, in its order: the coach couldn't review it.";
 }
 
-function shelfChecked(s: ShelfItem): string {
-  if (s.checked === "open-library") return `Checked: it's in Open Library under this title and author${s.book?.freeCopy ? ", and the free copy opens" : ""}.`;
-  if (s.checked === "search") return `Checked: a web search of ${hostOf(s.url)} found it under this name.`;
-  return "Checked: the link opens, on a page with this name.";
+function shelfChecked(s: ShelfItem, v3: boolean): string {
+  if (!v3) {
+    if (s.checked === "open-library") return `Checked: it's in Open Library under this title and author${s.book?.freeCopy ? ", and the free copy opens" : ""}.`;
+    if (s.checked === "search") return `Checked: a web search of ${hostOf(s.url)} found it under this name.`;
+    return "Checked: the link opens, on a page with this name.";
+  }
+  const chose = s.why ? "the coach chose it from what was real" : "in the source's own order: the coach couldn't choose";
+  if (s.checked === "open-library") return `From Open Library's catalogue${s.book?.freeCopy ? ", with a free copy to read" : ""}; ${chose}.`;
+  if (s.checked === "catalog") return `From ${s.facts?.provider ?? "the provider"}'s own catalogue; ${chose}.`;
+  if (s.checked === "career-library") return `From Faircopy's career library; ${chose}.`;
+  return `Found by a web search on ${s.site || hostOf(s.url)}; ${chose}. What it says about itself is from its own page.`;
 }
+
+/** A shelf item's shape on the case. */
+const SHELF_SPINE: Record<ShelfItem["kind"], SpineKind> = {
+  book: "book",
+  course: "course",
+  article: "guide",
+  practice: "practice",
+  official: "official",
+  docs: "docs",
+};
 
 /**
  * Everything in a kit, as items on the case: each gap's picks first (the
@@ -252,13 +290,56 @@ export function libraryItems(kit: ResourceKit): LibItem[] {
     const id = linkKey(item.url);
     if (seen.has(id)) return false;
     seen.add(id);
-    out.push({ ...item, id, look: lookFor(item.kind, id, item.title, item.effort, swatch, item.book, item.by) });
+    out.push({ ...item, id, look: lookFor(item.kind, id, item.title, lengthWords(item.effort, item.facts), swatch, item.book, item.by) });
     return true;
   };
+
+  // Version 3: everything is on the shelf, each gap's pick among it. The picks go
+  // first, on Now, in their gap's paper; the rest keep the coach's order.
+  if (kit.version === 3) {
+    const pickFor = new Map<string, number>();
+    kit.gaps.forEach((g, i) => {
+      const p = g.picks[0];
+      if (p && isWebLink(p.url) && !pickFor.has(linkKey(p.url))) pickFor.set(linkKey(p.url), i + 1);
+    });
+    const shelf = (kit.shelf ?? []).filter((s) => isWebLink(s.url));
+    const ordered = [...shelf].sort((a, b) => (pickFor.get(linkKey(a.url)) ?? 99) - (pickFor.get(linkKey(b.url)) ?? 99));
+    for (const s of ordered) {
+      const gapPick = pickFor.get(linkKey(s.url));
+      const kind = SHELF_SPINE[s.kind] ?? "guide";
+      const skill = gapPick ? kit.gaps[gapPick - 1]?.skill : undefined;
+      add(
+        {
+          url: s.url,
+          title: s.title,
+          by: s.by || s.facts?.provider || s.site || hostOf(s.url),
+          site: s.site || hostOf(s.url),
+          kind,
+          when: gapPick ? "now" : s.when,
+          why: s.why,
+          ...(s.what && { what: s.what }),
+          ...(s.get && { get: s.get }),
+          ...(s.effort && { effort: s.effort }),
+          ...(s.cost && { cost: s.cost }),
+          ...(s.use && { use: s.use }),
+          ...(tips.has(linkKey(s.url)) && { tip: tips.get(linkKey(s.url)) }),
+          gaps: [...new Set([...(gapPick ? [gapPick] : []), ...(s.forGaps ?? [])])].filter((n) => n >= 1 && n <= kit.gaps.length),
+          ...(gapPick && { gapPick }),
+          ...(skill && { skill }),
+          checked: shelfChecked(s, true),
+          ...(s.book && { book: s.book }),
+          ...(s.facts && { facts: s.facts }),
+        },
+        gapPick && kind === "guide" ? SWATCHES.guide[(gapPick - 1) % 3]! : nextSwatch(kind),
+      );
+    }
+    return out;
+  }
   const fromPick = (p: KitPick, extra: Pick<LibItem, "kind" | "when" | "gaps"> & Partial<LibItem>): Omit<LibItem, "id" | "look"> => ({
     url: p.url,
     title: p.title,
     by: p.source === "career-library" && p.site === "Career library" ? "Faircopy career library" : siteName(p.site),
+    site: siteName(p.site),
     why: p.why,
     ...(p.get && { get: p.get }),
     ...(p.effort && { effort: p.effort }),
@@ -306,7 +387,8 @@ export function libraryItems(kit: ResourceKit): LibItem[] {
         url: s.url,
         title: s.title,
         by: s.by,
-        kind: s.kind,
+        site: hostOf(s.url),
+        kind: SHELF_SPINE[s.kind] ?? "docs",
         when: s.when,
         why: s.why,
         ...(s.get && { get: s.get }),
@@ -314,10 +396,10 @@ export function libraryItems(kit: ResourceKit): LibItem[] {
         ...(s.cost && { cost: s.cost }),
         ...(s.use && { use: s.use }),
         gaps: (s.forGaps ?? []).filter((n) => n >= 1 && n <= kit.gaps.length),
-        checked: shelfChecked(s),
+        checked: shelfChecked(s, false),
         ...(s.book && { book: s.book }),
       },
-      nextSwatch(s.kind),
+      nextSwatch(SHELF_SPINE[s.kind] ?? "docs"),
     );
   }
 
@@ -360,20 +442,70 @@ export function statusLine(item: LibItem, status: Status | undefined, allGapsDon
   return null;
 }
 
-/** What Fay says when something's taken off the shelf. */
+/** The first sentence of a source's summary, short enough for Fay's bubble. */
+function firstSentence(summary: string | undefined): string {
+  const s = (summary ?? "").split(/(?<=[.!?])\s/)[0]?.trim() ?? "";
+  if (s.length <= 150) return s;
+  // At a word when there's one late enough; a long address or run-on word is cut where it stands.
+  const space = s.lastIndexOf(" ", 147);
+  return `${s.slice(0, space > 90 ? space : 147).trim()}…`;
+}
+
+/** What Fay says when something's taken off the shelf: what it is, then what it's for. */
 export function openLine(item: LibItem, status: Status | undefined): FayLine {
   if (status === "completed") return { mood: "happy", text: "You've finished this one. It's on the pile." };
+  const about = item.what || firstSentence(item.facts?.summary);
+  if (about) {
+    const which = item.gaps.length > 1 ? `gaps ${item.gaps.join(" and ")}` : `gap ${item.gaps[0]}`;
+    const tie = item.gapPick
+      ? `It's the one for gap ${item.gapPick}.`
+      : item.gaps.length
+        ? `It helps with ${which}.`
+        : item.when === "later"
+          ? "It's for later. It'll keep."
+          : "";
+    return { mood: item.when === "later" ? "think" : "happy", text: [sentence(about), tie].filter(Boolean).join(" ") };
+  }
   if (item.when === "later") return { mood: "think", text: "That one's for later. It'll keep." };
   if (item.gapPick) return { mood: "happy", text: `This is the one for gap ${item.gapPick}.${item.effort ? ` ${sentence(cap(item.effort))}` : ""}` };
   if (item.gaps.length) {
     const which = item.gaps.length > 1 ? `gaps ${item.gaps.join(" and ")}` : `gap ${item.gaps[0]}`;
     return { mood: "happy", text: `This one helps with ${which} as well.` };
   }
-  if (item.kind === "australian") return { mood: "idle", text: "One for working in Australia: who registers, represents or guides people in the job." };
+  if (item.kind === "australian" || item.kind === "official") return { mood: "idle", text: "One for working in Australia: who registers, represents or guides people in the job." };
   return { mood: "idle", text: "Not tied to a gap. People in the job keep coming back to it." };
 }
 
 export function spotLine(gap: number, count: number): FayLine {
   const what = count === 1 ? "One thing helps" : `${cap(word(count))} things help`;
   return { mood: "think", text: `${what} with gap ${gap}. They're lit up on the shelf.` };
+}
+
+/* ── Facts, as the opened item shows them ──────────────────────────────────── */
+
+/** "5.6 hours", "45 minutes". */
+export function minutesLabel(minutes: number): string {
+  if (minutes < 60) return `${minutes} minutes`;
+  const h = Math.round(minutes / 6) / 10;
+  return `${h % 1 ? h.toFixed(1) : h} hour${h === 1 ? "" : "s"}`;
+}
+
+/**
+ * An item's facts as label and value, in the order a learner weighs them:
+ * how long, how hard, what it costs, what it earns, what others thought.
+ * Only what its source said; nothing is filled in.
+ */
+export function factRows(item: Pick<LibItem, "facts" | "kind">): Array<{ label: string; value: string }> {
+  const f = item.facts ?? {};
+  const rows: Array<{ label: string; value: string } | null> = [
+    f.minutes ? { label: "Length", value: minutesLabel(f.minutes) } : f.length ? { label: "Length", value: f.length } : null,
+    f.pages ? { label: "Pages", value: f.pages.toLocaleString("en-AU") } : null,
+    f.level ? { label: "Level", value: f.level.charAt(0).toUpperCase() + f.level.slice(1) } : null,
+    f.price ? { label: "Price", value: f.price } : null,
+    f.certificate ? { label: "Earns", value: item.kind === "course" ? "A certificate" : "A credential" } : null,
+    f.rating ? { label: "Rated", value: `${f.rating.value} / 5 by ${f.rating.count.toLocaleString("en-AU")}` } : null,
+    f.readers ? { label: "Readers", value: `${f.readers.toLocaleString("en-AU")} on Open Library` } : null,
+    f.published && item.kind !== "book" ? { label: "Published", value: f.published } : null,
+  ];
+  return rows.filter((r): r is { label: string; value: string } => r !== null);
 }

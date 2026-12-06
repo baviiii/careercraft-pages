@@ -307,3 +307,26 @@
   .cc-kit .lb-icard, .cc-kit .lb-sticky { transform: none; }
   .cc-kit .lb-sp, .cc-kit .lb-sticky, .cc-kit .lb-ring__fg { transition: none; }
 }
+
+/* Professional bodies: booklets with the body's band, navy where the earlier Australian ones are green. */
+.cc-kit .lb-sp.k-official { --bt: 22px; border-radius: 2px; }
+.cc-kit .lb-sp.k-official::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 11px; border-radius: 2px 2px 0 0; background: #1E3D9E; box-shadow: 0 2px 0 #E3B65E; }
+.cc-kit .lb-ms.m-official { background: #E3E8F0 linear-gradient(#1E3D9E, #1E3D9E) top / 100% 5px no-repeat; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+
+/* A page's own picture, where a book has its cover. */
+.cc-kit .lb-thumb { display: block; width: 132px; height: 92px; border-radius: 6px; object-fit: cover; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 12px 18px -12px rgba(20, 22, 26, 0.55); }
+@media (max-width: 560px) { .cc-kit .lb-thumb { width: 96px; height: 68px; } }
+
+/* What it is, its facts, and its own words. */
+.cc-kit .lb-what { font: 500 15.5px/1.5 var(--lb-sans); color: var(--st-ink); }
+.cc-kit .lb-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.cc-kit .lb-facts > div { display: grid; gap: 1px; min-width: 84px; padding: 7px 10px 8px; border-radius: 10px; background: var(--cc-cream, #F7F7F4); box-shadow: inset 0 0 0 1px rgba(20, 22, 26, 0.06); }
+.cc-kit .lb-facts dt { font: 600 10.5px/1.2 var(--lb-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--st-meta); }
+.cc-kit .lb-facts dd { margin: 0; font: 600 14px/1.3 var(--lb-sans); color: var(--st-ink); }
+.cc-kit .lb-own { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid rgba(42, 82, 204, 0.28); }
+.cc-kit .lb-own small { display: block; margin-bottom: 3px; font: 600 11.5px/1.3 var(--lb-sans); color: var(--st-meta); }
+.cc-kit .lb-own p { font: 14.5px/1.6 var(--lb-sans); color: var(--st-text); }
+.cc-kit .lb-subjects { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cc-kit .lb-subjects span { padding: 2px 8px; border-radius: 999px; background: rgba(20, 22, 26, 0.05); font: 500 12px/1.5 var(--lb-sans); color: var(--st-soft); }
+/* The source's own words open the right page, clear of the close button. */
+.cc-kit .lb-pg--r > .lb-own { margin-right: 34px; }

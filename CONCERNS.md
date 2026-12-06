@@ -768,6 +768,8 @@ themselves (keep an opted-in time), or flip the default with a migration.
 
 ## 27. Resources' shelf is thin with the coach's model, and needs Open Library up
 
+**Resolved 2026-12-06** by Resources v3 (#28): the coach no longer names things from memory; it chooses among real search results, on Sonnet 4.6. What's left is in #28.
+
 **Found:** 2026-12-03, trying the shelf step on five jobs before building the
 page (developer, registered nurse, electrician, accountant, primary teacher).
 
@@ -803,3 +805,39 @@ hand-checked starter shelf for the commonest jobs, or Open Library's subject
 search to choose books from instead of naming them. The kit's `_meta.shelf`
 says how many were named, kept and found by search: look at a week of real
 builds first.
+
+## 28. Resources v3: what the first runs showed, and what to watch
+
+**Found:** 2026-12-06, building the shelf from real sources (books from Open
+Library, courses and articles from the web search, Microsoft Learn's catalogue)
+with Sonnet 4.6 choosing among them (`npm run kit-eval` in the coach).
+
+- **The eval's web half hasn't run yet.** The coach's web search signs its
+  requests with AWS keys; the laptop's `horus` SSO session had expired, so the
+  local eval only had Open Library. Live builds use the Lambda's own role and
+  aren't affected. Run `aws sso login --profile horus`, export the credentials,
+  then `npm run kit-eval -- --out kit-report.md` to score courses, articles,
+  practice and bodies.
+- **Open Library is slow at times.** On 2026-12-06 its work records
+  (`/works/…json`, where a book's description comes from) took over 15 s, and a
+  burst of searches timed out. Books then show without a description, or a
+  build has no books; the rest of the shelf still fills, and a refresh that
+  comes back empty keeps the saved shelf.
+- **Sonnet 5.5 needs a Horus change first.** Horus forces JSON with a forced
+  tool call (`packages/core/src/inference/ai-sdk-json.ts`); Sonnet 5.5 (and
+  Fable 5.1, Opus 5.5) reject forced tool use. Before pointing
+  `HORUS_MODEL_TASKS` at it, give Horus a structured-output path. Haiku 5.5
+  still accepts forced tools.
+- **Pictures come from the items' own sites.** An opened course or article
+  shows its page's preview image, loaded by the learner's browser from that
+  site (the CSP already allows `https:` images, and `referrerPolicy` is
+  `no-referrer`). That tells the site an address looked at the picture. Covers
+  from Open Library were already this way.
+- **Any caller of Horus can name the task.** `HORUS_MODEL_TASKS` keys on the
+  task name a caller sends, so a Faircopy call could ask for
+  `study.curate_kit` to get Sonnet. Each call still counts against the plan's
+  quota, and Faircopy is Horus's only tenant; key overrides by tenant before
+  there's a second.
+
+**Not urgent because:** nothing on the shelf is invented, and each gap falls
+back gracefully.

@@ -352,17 +352,47 @@ export interface KitPick {
   when?: KitWhen;
 }
 
+/** What an item's own source says about it (its page, Open Library, a provider's catalogue). Every field is optional. */
+export interface ItemFacts {
+  /** The source's own description, plain text. */
+  summary?: string;
+  /** Its cover, logo or preview image (https). */
+  image?: string;
+  /** Who offers it: a university, a platform, a publisher. */
+  provider?: string;
+  minutes?: number;
+  /** How long it runs when that's a calendar ("4 weeks"). */
+  length?: string;
+  pages?: number;
+  level?: string;
+  /** As the source shows it ("Free", "A$1,250"). */
+  price?: string;
+  certificate?: boolean;
+  /** Out of 5, and how many rated it. */
+  rating?: { value: number; count: number };
+  /** Open Library readers with it on their list. */
+  readers?: number;
+  published?: string;
+  subjects?: string[];
+}
+
 /**
- * Something on the shelf: a book, course, place to practise or reference the
- * coach named, checked before it was saved (a book in Open Library; anything
- * else on its own page, or found under its name by a search of its site).
+ * Something on the shelf. Kits from 2026-12-06 on (version 3): a book, course,
+ * article, place to practise or professional body a real source returned (Open
+ * Library, a provider's catalogue, the web search, Faircopy's career library),
+ * chosen by the coach and carrying its source's facts. Earlier kits' items were
+ * named by the coach and checked ("docs" were references).
  */
 export interface ShelfItem {
-  kind: "book" | "course" | "practice" | "docs";
+  kind: "book" | "course" | "article" | "practice" | "official" | "docs";
   title: string;
-  /** A book's authors; otherwise who runs it. */
+  /** A book's authors; otherwise who runs it ("" for a web page: its facts say). */
   by: string;
   url: string;
+  /** The site it's on ("coursera.org"). Version 3 only. */
+  site?: string;
+  /** What it is, in one plain sentence. Version 3 only. */
+  what?: string;
   why: string;
   get: string;
   effort: string;
@@ -371,8 +401,10 @@ export interface ShelfItem {
   use?: string;
   /** The gaps (from 1) it helps with. */
   forGaps: number[];
-  checked: "open-library" | "link" | "search";
+  /** Where it came from (version 3: open-library, search, catalog, career-library); earlier kits: how it was checked. */
+  checked: "open-library" | "link" | "search" | "catalog" | "career-library";
   book?: { page: string; coverId?: number; year?: number; freeCopy?: string; ddc?: string };
+  facts?: ItemFacts;
 }
 
 export interface KitGap {
@@ -387,6 +419,8 @@ export interface KitGap {
 }
 
 export interface ResourceKit {
+  /** 3: everything is on the shelf with its facts, and each gap's pick is also there. Absent from earlier kits. */
+  version?: 3;
   field: string;
   gapsFrom: "guidance" | "skills" | "none";
   startWith: KitPick | null;

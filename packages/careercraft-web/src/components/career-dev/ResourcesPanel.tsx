@@ -3,24 +3,25 @@
  * a small library (library/).
  *
  * Guidance names the gaps; the kit hands over one thing for each, pinned on a
- * card, and a bookcase of what people in the job keep coming back to: its
- * books, courses, practice and references (named by the coach and checked one
- * by one), and its Australian bodies and career guides. Study stays the place
- * for lessons and drills; Networking and Interview Prep are a sticky note away.
+ * card, and a bookcase for the job: books, courses and programs, articles,
+ * practice and the professional bodies, each one something a real source
+ * returned (Open Library, a provider's catalogue, the web search, Faircopy's
+ * career library), chosen by the coach, and carrying its source's own facts.
+ * Study stays the place for lessons and drills; Networking and Interview Prep
+ * are a sticky note away.
  *
- * The coach builds it (the web search, Faircopy's career library, and the
- * shelf it names and checks) and saves it, so the tab opens on the last kit
- * for this job and Refresh builds a new one. A build takes about half a minute
+ * The coach builds it and saves it, so the tab opens on the last kit for this
+ * job and Refresh builds a new one. A build takes about half a minute
  * and the tab can be left meanwhile: the build in progress is kept outside the
  * component (lib/useCoachBuild, shared with Networking), so coming back picks
  * it up instead of starting another, and a job is only built for unasked once
  * a visit. A refresh that finds less keeps the saved kit (the coach refuses to
  * replace it, and the page keeps what it shows).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Compass, Loader2, RotateCcw } from "lucide-react";
 
-import { CAREER_COACH_AVAILABLE, careerCoach, type KitPick, type ResourceKit, type ShelfItem } from "@/lib/careerCoach";
+import { CAREER_COACH_AVAILABLE, careerCoach, type ItemFacts, type KitPick, type ResourceKit, type ShelfItem } from "@/lib/careerCoach";
 import { initials } from "@/lib/brandLogos";
 import { savedAgo, useLatestSaved } from "@/lib/savedResults";
 import { coachMessage, useCoachBuild } from "@/lib/useCoachBuild";
@@ -40,8 +41,40 @@ const oneOf = <T extends string>(v: unknown, allowed: readonly T[]): T | undefin
 
 const COSTS = ["free", "free-tier", "through-work", "paid"] as const;
 const WHENS = ["now", "next", "later"] as const;
-const SHELF_KINDS = ["book", "course", "practice", "docs"] as const;
-const CHECKS = ["open-library", "link", "search"] as const;
+const SHELF_KINDS = ["book", "course", "article", "practice", "official", "docs"] as const;
+const CHECKS = ["open-library", "link", "search", "catalog", "career-library"] as const;
+
+/** A number the page can print: finite, whole, in range. */
+const whole = (v: unknown, max: number): number | undefined =>
+  typeof v === "number" && Number.isFinite(v) && v > 0 && v <= max ? Math.round(v) : undefined;
+
+/** An https link with no characters that could leave an attribute. */
+const httpsLink = (v: unknown): v is string => typeof v === "string" && v.length <= 600 && /^https:\/\/[^\s"'<>]+$/i.test(v);
+
+/** An item's facts as far as the page can show them: text as text, numbers in range, the picture https. */
+function cleanFacts(raw: unknown): ItemFacts | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const f = raw as Record<string, unknown>;
+  const r = f.rating && typeof f.rating === "object" ? (f.rating as Record<string, unknown>) : null;
+  const value = r && typeof r.value === "number" && r.value > 0 && r.value <= 5 ? r.value : undefined;
+  const rated = r ? whole(r.count, 100_000_000) : undefined;
+  const facts: ItemFacts = {
+    ...(text(f.summary) && { summary: text(f.summary).slice(0, 420) }),
+    ...(httpsLink(f.image) && { image: f.image }),
+    ...(text(f.provider) && { provider: text(f.provider).slice(0, 80) }),
+    ...(whole(f.minutes, 525_600) && { minutes: whole(f.minutes, 525_600) }),
+    ...(text(f.length) && { length: text(f.length).slice(0, 30) }),
+    ...(whole(f.pages, 5000) && { pages: whole(f.pages, 5000) }),
+    ...(text(f.level) && { level: text(f.level).slice(0, 30) }),
+    ...(text(f.price) && { price: text(f.price).slice(0, 40) }),
+    ...(f.certificate === true && { certificate: true }),
+    ...(value && rated && { rating: { value, count: rated } }),
+    ...(whole(f.readers, 10_000_000) && { readers: whole(f.readers, 10_000_000) }),
+    ...(text(f.published) && { published: text(f.published).slice(0, 20) }),
+    ...(Array.isArray(f.subjects) && { subjects: [...new Set(f.subjects.map((t) => text(t).slice(0, 40)).filter(Boolean))].slice(0, 5) }),
+  };
+  return Object.keys(facts).length ? facts : undefined;
+}
 
 /** A pick with a web link and a title, and only text where the page shows text. */
 function cleanPick(p: KitPick): KitPick | null {
@@ -68,11 +101,14 @@ function cleanShelf(list: unknown): ShelfItem[] {
     const kind = oneOf(s?.kind, SHELF_KINDS);
     if (!kind || !isWebLink(s.url) || !text(s.title).trim()) continue;
     const b = s.book;
+    const facts = cleanFacts(s.facts);
     out.push({
       kind,
       title: text(s.title),
       by: text(s.by),
       url: s.url,
+      ...(text(s.site) && { site: text(s.site) }),
+      ...(text(s.what) && { what: text(s.what) }),
       why: text(s.why),
       get: text(s.get),
       effort: text(s.effort),
@@ -92,6 +128,7 @@ function cleanShelf(list: unknown): ShelfItem[] {
             ...(typeof b.ddc === "string" && /^\d{3}(?:\.\d+)?$/.test(b.ddc) && { ddc: b.ddc }),
           },
         }),
+      ...(facts && { facts }),
     });
   }
   return out;
@@ -107,6 +144,7 @@ function webOnly(kit: ResourceKit): ResourceKit {
     (Array.isArray(list) ? list : []).map(cleanPick).filter((p): p is KitPick => p !== null);
   return {
     ...kit,
+    version: kit.version === 3 ? 3 : undefined,
     startWith: kit.startWith ? cleanPick(kit.startWith) : null,
     gaps: (Array.isArray(kit.gaps) ? kit.gaps : []).map((g) => ({
       gap: text(g?.gap),
@@ -163,7 +201,25 @@ function MyResourceRow({ resource }: { resource: MyResource }) {
   );
 }
 
-function Building({ field }: { field: string }) {
+/** What a build does, and about when each part starts (seconds in). */
+const BUILD_STEPS: Array<[number, string]> = [
+  [0, "Reading the gaps in your Guidance"],
+  [2, "Looking for books on each gap in Open Library"],
+  [4, "Finding courses, articles and practice, Australian providers first where it matters"],
+  [12, "The coach chooses your shelf from what's real, and says why each one is for you"],
+  [30, "Reading each pick's own page for its length, price and rating"],
+];
+
+/** The build's progress, counted from when it started: coming back to the tab mid-build picks up where it is. */
+function Building({ field, since }: { field: string; since: number | null }) {
+  const [now, setNow] = useState(() => Date.now());
+  const [shownAt] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - (since ?? shownAt)) / 1000));
+  const at = BUILD_STEPS.filter(([from]) => seconds >= from).length - 1;
   return (
     <div className="kt-building" role="status" aria-live="polite">
       <div className="kt-building__head">
@@ -171,10 +227,11 @@ function Building({ field }: { field: string }) {
         <p className="kt-building__title">Stocking your shelf for {field}</p>
       </div>
       <ol className="kt-building__steps">
-        <li>Reading the gaps in your Guidance</li>
-        <li>Searching the web for each gap, and for the job's Australian bodies</li>
-        <li>Naming books, courses and practice, and checking each one is real</li>
-        <li>The coach picks the best and says why each one is for you</li>
+        {BUILD_STEPS.map(([, label], i) => (
+          <li key={label} className={i < at ? "done" : i === at ? "now" : "later"} aria-current={i === at ? "step" : undefined}>
+            {label}
+          </li>
+        ))}
       </ol>
       <p className="st-small">About half a minute. You can open another tab meanwhile; it carries on.</p>
       <div className="kt-building__shelf" aria-hidden>
@@ -222,6 +279,7 @@ export default function ResourcesPanel({
     result: kit,
     fresh,
     building,
+    since,
     failure,
     reading,
     build,
@@ -309,25 +367,25 @@ export default function ResourcesPanel({
           for material on its gaps.
         </p>
       )}
-      {kit && kit.shelf === undefined && !empty && CAREER_COACH_AVAILABLE && !building && (
+      {kit && kit.version !== 3 && !empty && CAREER_COACH_AVAILABLE && !building && (
         <p className="st-note">
-          New: books, courses and practice for your job, each one checked before it's shelved.{" "}
+          New: real books, courses and articles for your job, each with what it is, how long it takes and what it costs.{" "}
           <button type="button" className="st-textbtn" onClick={() => void build()}>
             Refresh your kit
           </button>{" "}
-          to fill your shelf.
+          to restock your shelf.
         </p>
       )}
       {kit?.pickedBy === "ranked" && (
         <p className="st-note st-note--warn">
-          Your gaps' picks are in the search engine's order: the coach couldn't review them this time, so there's no line on
-          why. Refresh to try again.
+          Your shelf is in the sources' own order: the coach couldn't choose this time, so there's no line on why. Refresh to
+          try again.
         </p>
       )}
       {shelfOnly && !building && (
         <p className="st-note st-note--warn">
-          Nothing turned up for your gaps this time{kit?.reason ? ` (${kit.reason})` : ""}. The shelf still has what people in
-          the job keep coming back to. Refresh to search again.
+          Nothing new turned up this time{kit?.reason ? ` (${kit.reason})` : ""}, so this is the shelf you had. Refresh to
+          search again.
         </p>
       )}
       {failure && <p className="st-note st-note--warn">{failure}</p>}
@@ -341,7 +399,7 @@ export default function ResourcesPanel({
         <p className="st-note">No kit for {field} yet.</p>
       )}
 
-      {building && !kit && field && <Building field={field} />}
+      {building && !kit && field && <Building field={field} since={since} />}
 
       {!CAREER_COACH_AVAILABLE && <p className="st-small">Resources need the career coach.</p>}
 

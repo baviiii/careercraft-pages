@@ -20,11 +20,14 @@ import { CAREER_COACH_AVAILABLE, CoachUnavailableError } from "@/lib/careerCoach
 import { savedKey, useForgetSaved, useLatestSaved, type SavedResultType } from "@/lib/savedResults";
 
 const builds = new Map<string, Promise<unknown>>();
+/** When each build in progress started, so a page coming back to one shows how far along it is. */
+const startedAt = new Map<string, number>();
 const autoBuilt = new Set<string>();
 
 supabase.auth.onAuthStateChange((event) => {
   if (event === "SIGNED_OUT") {
     builds.clear();
+    startedAt.clear();
     autoBuilt.clear();
   }
 });
@@ -116,7 +119,11 @@ export function useCoachBuild<T extends CoachBuilt>(opts: {
     try {
       let running = builds.get(key) as Promise<T> | undefined;
       if (!running) {
-        running = latest.current.run().finally(() => builds.delete(key));
+        startedAt.set(key, Date.now());
+        running = latest.current.run().finally(() => {
+          builds.delete(key);
+          startedAt.delete(key);
+        });
         builds.set(key, running);
       }
       const raw = await running;
@@ -152,5 +159,8 @@ export function useCoachBuild<T extends CoachBuilt>(opts: {
     void build();
   }, [field, key, reading, fromSaved, build]);
 
-  return { result, fresh, building, failure, reading, build };
+  /** When the build in progress started (ms), or null when none is running. */
+  const since = building ? (startedAt.get(key) ?? null) : null;
+
+  return { result, fresh, building, since, failure, reading, build };
 }
