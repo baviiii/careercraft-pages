@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { letterLabel } from "@/features/cover-letter/lib/letterLabel";
+import { ExtensionHint } from "@/features/extension/ExtensionNudge";
 import { fieldId } from "../lib/formFocus";
 import {
   JOB_TYPE_OPTIONS,
@@ -206,6 +207,9 @@ export const JobFormFields = ({
           className="cc-field cc-field-textarea min-h-[120px]"
         />
       </Field>
+      {!values.jobDescription.trim() && (
+        <ExtensionHint>Or skip the pasting: the Faircopy browser button saves the whole ad from SEEK, LinkedIn or Indeed.</ExtensionHint>
+      )}
     </Group>
   </div>
 );

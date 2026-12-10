@@ -16,6 +16,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { CraftAppLayout } from "@/components/craft/CraftAppLayout";
 import { ToastAction } from "@/components/ui/toast";
+import { ExtensionHint } from "@/features/extension/ExtensionNudge";
 import type { JobCatalogJob } from "@/features/job-tracker/types";
 import { useToast } from "@/hooks/use-toast";
 import { usePersonalization } from "@/hooks/usePersonalization";
@@ -815,6 +816,10 @@ export default function BrowseJobsPage() {
                   Adzuna
                 </a>
               </p>
+            )}
+
+            {status === "ready" && (
+              <ExtensionHint>Found one on another site? The Faircopy browser button adds it to your tracker with the full ad.</ExtensionHint>
             )}
           </section>
 

@@ -61,6 +61,18 @@ const sections = [
       "Unhappy with our answer? You can complain to us first, and to the Office of the Australian Information Commissioner (oaic.gov.au) if we don't resolve it.",
     ],
   },
+  {
+    n: "05",
+    title: "Browser button",
+    items: [
+      "The Faircopy browser button is optional. It runs only on SEEK, LinkedIn and Indeed pages, and does nothing there until you're on a single job.",
+      "To tell, it reads the page's address, then the job's title and company so its small card can name the job. None of that leaves your browser.",
+      "When you choose Add to tracker, or press the button in your toolbar, it reads that one job ad — title, company, place and text — and opens Faircopy with it. The ad travels in the part of the address after the “#”, which browsers never send to a server. Like any page you open, that address is kept in your browser's history. Nothing is saved to your tracker until you press Save.",
+      "It keeps two settings in your browser: whether to show the button, and the sites you've hidden it on. If you use your browser's sync, your browser syncs them. We never see them.",
+      "On faircopy.au it adds an invisible marker to the page, so the site knows the button is installed and stops suggesting it.",
+      "What it reads is used only to save the job you chose. It isn't sold, shared with anyone, or used for advertising.",
+    ],
+  },
 ];
 
 export default function Privacy() {
@@ -68,7 +80,7 @@ export default function Privacy() {
   usePageMeta(publicPageMeta("/privacy"));
   // The date this text last changed. Update it whenever the policy changes;
   // it used to be new Date(), so the policy claimed to be rewritten every day.
-  const updated = "4 November 2026";
+  const updated = "10 December 2026";
 
   return (
     <CraftPageShell>
@@ -166,7 +178,7 @@ export default function Privacy() {
       {/* Contact for privacy */}
       <section className="bg-[color:var(--cc-ink)] text-[color:var(--cc-cream)] py-24 md:py-32">
         <div className="max-w-3xl mx-auto px-6 md:px-10 text-center">
-          <div className="cc-label text-[color:var(--cc-rust)]">§ 05 · Get in touch</div>
+          <div className="cc-label text-[color:var(--cc-rust)]">§ 06 · Get in touch</div>
           <h2 className="mt-4 cc-font-display text-4xl md:text-6xl leading-[0.95] tracking-tight">
             Questions about<br /><span className="cc-italic-wonk">your data?</span>
           </h2>

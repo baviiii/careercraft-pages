@@ -6,6 +6,7 @@ import { CraftAppLayout } from "@/components/craft/CraftAppLayout";
 import { CraftEmpty } from "@/components/craft/AppPrimitives";
 import type { Fit } from "@/features/browse-jobs/components/JobAdCard";
 import { letterLabel } from "@/features/cover-letter/lib/letterLabel";
+import { ExtensionCard, ExtensionHint } from "@/features/extension/ExtensionNudge";
 import { usePersonalization } from "@/hooks/usePersonalization";
 
 import { JobDetailPanel } from "./components/JobDetailPanel";
@@ -280,13 +281,16 @@ export default function JobTrackerPage() {
         </header>
 
         {total === 0 ? (
-          <CraftEmpty
-            kicker="Job tracker"
-            title="Your board's empty."
-            body="Add a job you're eyeing, save one from Find more jobs below, or use the Faircopy browser button on any job ad."
-            ctaLabel="Add a job"
-            onCta={() => setAddOpen(true)}
-          />
+          <div>
+            <CraftEmpty
+              kicker="Job tracker"
+              title="Your board's empty."
+              body="Add a job you're eyeing, save one from Find more jobs below, or use the Faircopy browser button on any job ad."
+              ctaLabel="Add a job"
+              onCta={() => setAddOpen(true)}
+            />
+            <ExtensionCard />
+          </div>
         ) : (
           <>
             <UpNext
@@ -333,6 +337,7 @@ export default function JobTrackerPage() {
           <h2 id="find-jobs-title" className="cc-font-display text-xl tracking-tight">
             Find more jobs
           </h2>
+          <ExtensionHint>Spotted one on another site? Save it from there with a click.</ExtensionHint>
           <WireDispatch
             discovery={discovery}
             jobs={rankedDiscoveryJobs}

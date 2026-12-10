@@ -1,5 +1,7 @@
 import { AlertCircle, ExternalLink } from "lucide-react";
 
+import { ExtensionHint } from "@/features/extension/ExtensionNudge";
+
 import { Ready } from "./proof";
 
 /** Matches JobDetailPanel and CoverLetterPage: Adzuna's search API only sends
@@ -102,6 +104,11 @@ export const JobDescriptionInput = ({
         aria-label="Job description"
         className="cc-textarea w-full min-h-[280px]"
       />
+      {trimmedLength === 0 && (
+        <div className="mt-3">
+          <ExtensionHint>Or skip the pasting: save the job with the Faircopy browser button, then check it from your tracker.</ExtensionHint>
+        </div>
+      )}
     </section>
   );
 };

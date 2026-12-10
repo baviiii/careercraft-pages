@@ -36,6 +36,7 @@ import { CraftGround } from "@/components/craft/CraftGround";
 import { CraftSidebar, CRAFT_SIDEBAR_LINKS } from "@/components/craft/CraftSidebar";
 import { DispatchFeed } from "@/features/dispatch/DispatchFeed";
 import PlanReminder from "@/features/networking/PlanReminder";
+import { ExtensionCard } from "@/features/extension/ExtensionNudge";
 import { OnboardingBanner } from "@/features/onboarding/OnboardingBanner";
 import { Workshop } from "@/features/workshop/Workshop";
 import { usePersonalization } from "@/hooks/usePersonalization";
@@ -642,6 +643,9 @@ export default function Dashboard() {
 
             {/* Networking: an event they're going to this week, or one to follow up */}
             <PlanReminder />
+
+            {/* The browser button, until it's installed or they say not now */}
+            <ExtensionCard />
 
             {/* Next moves */}
             <section className="mt-10">

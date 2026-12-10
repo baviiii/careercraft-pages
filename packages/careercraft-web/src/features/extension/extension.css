@@ -1,0 +1,138 @@
+/* The browser-button nudge (ExtensionNudge.tsx): a slim card on Home and the
+   tracker, in the same ticket shape as Home's networking reminder, and one
+   quiet line beside the places a job ad is pasted by hand. The pages that show
+   it don't share a stylesheet, so it carries its own. */
+
+.ext-card {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  margin-top: 28px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(42, 82, 204, 0.26), 0 18px 36px -30px rgba(20, 22, 26, 0.5);
+}
+
+/* A job page, with the button on it. */
+.ext-card__art {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 14px 12px;
+  background: linear-gradient(165deg, rgba(42, 82, 204, 0.05), rgba(42, 82, 204, 0.13));
+}
+/* The perforation, as on the networking ticket. */
+.ext-card__art::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  right: -1px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--cc-rust) 50%, transparent 0) 0 0 / 2px 7px repeat-y;
+  opacity: 0.4;
+}
+.ext-win {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  max-width: 98px;
+  aspect-ratio: 5 / 4;
+  padding: 7px 7px 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(20, 22, 26, 0.14), 0 10px 16px -12px rgba(20, 22, 26, 0.55);
+}
+.ext-win__dots { display: flex; gap: 3px; margin-bottom: 2px; }
+.ext-win__dots i { width: 4px; height: 4px; border-radius: 50%; background: rgba(20, 22, 26, 0.2); }
+.ext-win__line { height: 4px; border-radius: 2px; background: rgba(20, 22, 26, 0.12); }
+.ext-win__line--head { width: 62%; height: 5px; background: rgba(20, 22, 26, 0.3); }
+.ext-win__line--short { width: 44%; }
+.ext-win__pill {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px 3px 4px;
+  border-radius: 999px;
+  background: var(--cc-rust);
+  box-shadow: 0 5px 9px -4px rgba(42, 82, 204, 0.7);
+  font: 700 8px/1 'Inter', system-ui, sans-serif;
+  color: #fff;
+}
+.ext-win__pill svg { width: 7px; height: 7px; }
+
+.ext-card__body { display: grid; gap: 4px; min-width: 0; padding: 14px 18px; }
+.ext-card__kicker {
+  margin: 0;
+  font: 700 11.5px/1.2 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cc-rust-deep);
+}
+.ext-card__title {
+  margin: 0;
+  font: 600 18px/1.25 'Bricolage Grotesque', 'Inter', sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--cc-ink);
+}
+.ext-card__text {
+  margin: 2px 0 0;
+  max-width: 54ch;
+  font: 400 14px/1.45 'Inter', system-ui, sans-serif;
+  color: var(--cc-ink-soft);
+}
+
+.ext-card__actions { display: flex; align-items: center; gap: 12px; padding-right: 18px; }
+.ext-card__later {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  font: 600 13px/1 'Inter', system-ui, sans-serif;
+  color: var(--cc-ash);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ext-card__later:hover { color: var(--cc-ink); }
+.ext-card__later:focus-visible,
+.ext-hint a:focus-visible { outline: 2px solid var(--cc-ink); outline-offset: 3px; border-radius: 6px; }
+
+/* The one-line version. */
+.ext-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font: 400 13px/1.45 'Inter', system-ui, sans-serif;
+  color: var(--cc-ash);
+}
+.ext-hint svg { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--cc-rust); }
+/* nowrap: the link moves to the next line whole, never split. */
+.ext-hint a { font-weight: 600; color: var(--cc-rust); text-underline-offset: 2px; white-space: nowrap; }
+.ext-hint a:hover { text-decoration: underline; }
+
+@media (max-width: 760px) {
+  .ext-card { grid-template-columns: 96px minmax(0, 1fr); }
+  .ext-card__actions { grid-column: 1 / -1; padding: 0 18px 16px; }
+}
+@media (max-width: 480px) {
+  .ext-card { grid-template-columns: minmax(0, 1fr); }
+  .ext-card__art { display: none; }
+  .ext-card__actions { flex-wrap: wrap; }
+}
+
+/* The button pops in on the little job page, once. */
+@media (prefers-reduced-motion: no-preference) {
+  .ext-win__pill { animation: ext-pop 0.5s 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+}
+@keyframes ext-pop {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
